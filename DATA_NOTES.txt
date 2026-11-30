@@ -1,0 +1,35 @@
+DATA NOTES — ONLINE-FIRST CHEMLAB BUILD
+======================================
+
+- ChemLab_3D.html is the main browser application. Three.js is embedded in the
+  HTML; the 118-element reference is embedded for use by the browser UI.
+- ChemLab_Elements_118.json remains a companion metadata file. The Python
+  companion reads this file; the browser build embeds the element metadata.
+- A compact curated chemistry database is retained for common compounds and
+  instant offline basics. It is not intended to contain a million compounds.
+- Unknown formula/name lookups use a large public compound database only after
+  a conservative Gemini safety screen allows a routine, low-risk school-learning
+  compound. If the key is absent or the decision is uncertain, lookup fails
+  closed. Additional public annotations and a database 3-D record are fetched
+  when available.
+- Unknown formula-derived models are explicitly approximate. An unverified
+  formula does not imply a known name, phase, hazard, use, preparation route,
+  or unique 3-D structure.
+- Reaction research requests 13 public services in parallel. Retrieved data is
+  search evidence; the interface indicates which services actually responded.
+  Network, CORS, timeout and rate-limit failures are expected possibilities.
+- Gemini analysis, image equation reading and chemical image interpretation
+  use a user-supplied Google Gemini API key. No key is embedded in the project.
+- The optional android-mlkit/ChemLabMLKitBridge.kt file connects Google ML Kit
+  Digital Ink Recognition and Text Recognition into an Android WebView. It is
+  not active in a plain HTML viewer until a native Android host registers it.
+- ML Kit text recognition extracts visible text from images; it is not a
+  chemical structure parser. The separate Gemini Vision prompt can suggest a
+  formula/structure interpretation but asks for uncertainties and user review.
+- The educational reaction assistant is instructed to avoid operational
+  experiment instructions, exact hazardous reaction parameters, procurement
+  guidance or troubleshooting. The Lab animation is conceptual only.
+- “Two-brain check passed” in existing features means the applicable local
+  independent arithmetic/parser checks completed and agreed. It does not mean
+  all reaction mechanisms, experimental conditions or references are infallible.
+- Three.js is embedded in the HTML and retains its MIT license notice.

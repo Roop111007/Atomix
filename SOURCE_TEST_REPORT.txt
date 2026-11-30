@@ -1,0 +1,49 @@
+CHEMLAB 3D — STATIC VALIDATION REPORT
+====================================
+
+VALIDATED IN THIS BUILD
+-----------------------
+- The main HTML parsed with Python's HTMLParser.
+- Both inline JavaScript blocks passed Node.js `--check` syntax validation.
+- Static checks confirmed the Rxn workspace is wired immediately after Write.
+- Static checks confirmed 13 concurrent public research tasks are registered and
+  all result counters use the correct total of 13.
+- Static checks confirmed unknown formulas keep an unverified physical state;
+  the old mass-based gas/solid guess is removed.
+- Static checks confirmed generic formula-only compounds receive no invented
+  use, hazard or fact placeholders.
+- Static checks confirmed the compound and reaction workflows fail closed when
+  the Gemini safety screen is unavailable or uncertain.
+- Static checks confirmed image identification is limited to educational
+  textbook/worksheet diagrams, not real-world unknown samples or reagent labels.
+- Static checks confirmed the AI reaction prompt excludes practical procedures
+  and exact operating parameters for risky chemistry.
+- Static checks confirmed fixed bottom navigation, Structure/Properties split
+  shortcuts, smaller labels for larger molecules, and PNG canvas compositing.
+- The optional Android ML Kit bridge and integration instructions are included.
+
+NOT VERIFIED / REQUIRES DEVICE TESTING
+--------------------------------------
+- Live Gemini and public research requests were not executed with a user's
+  network or API key. CORS, timeouts, service availability and API quotas may
+  affect actual results.
+- A full visual screenshot smoke test did not complete in the headless
+  environment because the application runs a continuous animation/render loop.
+  No full visual pass is claimed on that basis.
+- The PNG snapshot, fixed navigation and split-drag behaviour passed static
+  inspection but still need to be exercised on the target Android viewer.
+- The Kotlin ML Kit bridge was not compiled: the uploaded project did not include
+  an Android Gradle project or Android build environment. It must be integrated
+  and compiled by the Android WebView host.
+- No APK was produced.
+
+RECOMMENDED FIRST DEVICE CHECK
+------------------------------
+Open ChemLab_3D.html on the target phone with internet access. Connect a valid
+Gemini API key in the Rxn tab, then test a routine, low-risk classroom compound
+and equation. Check the source status cards, uncertainty sections, image/pad
+recognition, snapshot and fixed navigation. Integrate the native Kotlin bridge
+into the Android WebView project separately if native ML Kit is required.
+
+
+Revision update (2026-11-30): connected native Google ML Kit Digital Ink Recognition to the main formula pad; retained local recognition as browser fallback; added candidate formula normalization and request-stale protection; fixed Android bridge package declaration to match MainActivity. Android APK compilation has not been run in this environment.
