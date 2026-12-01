@@ -1,0 +1,9 @@
+{
+  "name": "ATOMIX \u2014 3D Chemistry Lab",
+  "short_name": "ATOMIX",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101a31",
+  "theme_color": "#101a31",
+  "description": "Interactive 3D chemistry laboratory"
+}

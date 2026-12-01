@@ -1,0 +1,1886 @@
+{
+  "elements": [
+    {
+      "z": 1,
+      "sym": "H",
+      "name": "Hydrogen",
+      "mass": 1.008,
+      "group": 1,
+      "period": 1,
+      "row": 1,
+      "col": 1,
+      "cat": "nonmetal",
+      "outer": 1,
+      "valence": [
+        1
+      ]
+    },
+    {
+      "z": 2,
+      "sym": "He",
+      "name": "Helium",
+      "mass": 4.003,
+      "group": 18,
+      "period": 1,
+      "row": 1,
+      "col": 18,
+      "cat": "noble gas",
+      "outer": 2,
+      "valence": [
+        0
+      ]
+    },
+    {
+      "z": 3,
+      "sym": "Li",
+      "name": "Lithium",
+      "mass": 6.941,
+      "group": 1,
+      "period": 2,
+      "row": 2,
+      "col": 1,
+      "cat": "alkali metal",
+      "outer": 1,
+      "valence": [
+        1,
+        -1
+      ]
+    },
+    {
+      "z": 4,
+      "sym": "Be",
+      "name": "Beryllium",
+      "mass": 9.012,
+      "group": 2,
+      "period": 2,
+      "row": 2,
+      "col": 2,
+      "cat": "alkaline earth metal",
+      "outer": 2,
+      "valence": [
+        2
+      ]
+    },
+    {
+      "z": 5,
+      "sym": "B",
+      "name": "Boron",
+      "mass": 10.812,
+      "group": 13,
+      "period": 2,
+      "row": 2,
+      "col": 13,
+      "cat": "metalloid",
+      "outer": 3,
+      "valence": [
+        3
+      ]
+    },
+    {
+      "z": 6,
+      "sym": "C",
+      "name": "Carbon",
+      "mass": 12.011,
+      "group": 14,
+      "period": 2,
+      "row": 2,
+      "col": 14,
+      "cat": "nonmetal",
+      "outer": 4,
+      "valence": [
+        4
+      ]
+    },
+    {
+      "z": 7,
+      "sym": "N",
+      "name": "Nitrogen",
+      "mass": 14.007,
+      "group": 15,
+      "period": 2,
+      "row": 2,
+      "col": 15,
+      "cat": "nonmetal",
+      "outer": 5,
+      "valence": [
+        3
+      ]
+    },
+    {
+      "z": 8,
+      "sym": "O",
+      "name": "Oxygen",
+      "mass": 15.999,
+      "group": 16,
+      "period": 2,
+      "row": 2,
+      "col": 16,
+      "cat": "nonmetal",
+      "outer": 6,
+      "valence": [
+        2
+      ]
+    },
+    {
+      "z": 9,
+      "sym": "F",
+      "name": "Fluorine",
+      "mass": 18.998,
+      "group": 17,
+      "period": 2,
+      "row": 2,
+      "col": 17,
+      "cat": "halogen",
+      "outer": 7,
+      "valence": [
+        1
+      ]
+    },
+    {
+      "z": 10,
+      "sym": "Ne",
+      "name": "Neon",
+      "mass": 20.18,
+      "group": 18,
+      "period": 2,
+      "row": 2,
+      "col": 18,
+      "cat": "noble gas",
+      "outer": 8,
+      "valence": [
+        0
+      ]
+    },
+    {
+      "z": 11,
+      "sym": "Na",
+      "name": "Sodium",
+      "mass": 22.99,
+      "group": 1,
+      "period": 3,
+      "row": 3,
+      "col": 1,
+      "cat": "alkali metal",
+      "outer": 1,
+      "valence": [
+        1,
+        -1
+      ]
+    },
+    {
+      "z": 12,
+      "sym": "Mg",
+      "name": "Magnesium",
+      "mass": 24.305,
+      "group": 2,
+      "period": 3,
+      "row": 3,
+      "col": 2,
+      "cat": "alkaline earth metal",
+      "outer": 2,
+      "valence": [
+        2,
+        -1
+      ]
+    },
+    {
+      "z": 13,
+      "sym": "Al",
+      "name": "Aluminium",
+      "mass": 26.982,
+      "group": 13,
+      "period": 3,
+      "row": 3,
+      "col": 13,
+      "cat": "post-transition metal",
+      "outer": 3,
+      "valence": [
+        3
+      ]
+    },
+    {
+      "z": 14,
+      "sym": "Si",
+      "name": "Silicon",
+      "mass": 28.086,
+      "group": 14,
+      "period": 3,
+      "row": 3,
+      "col": 14,
+      "cat": "metalloid",
+      "outer": 4,
+      "valence": [
+        4
+      ]
+    },
+    {
+      "z": 15,
+      "sym": "P",
+      "name": "Phosphorus",
+      "mass": 30.974,
+      "group": 15,
+      "period": 3,
+      "row": 3,
+      "col": 15,
+      "cat": "nonmetal",
+      "outer": 5,
+      "valence": [
+        3,
+        5
+      ]
+    },
+    {
+      "z": 16,
+      "sym": "S",
+      "name": "Sulfur",
+      "mass": 32.067,
+      "group": 16,
+      "period": 3,
+      "row": 3,
+      "col": 16,
+      "cat": "nonmetal",
+      "outer": 6,
+      "valence": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "z": 17,
+      "sym": "Cl",
+      "name": "Chlorine",
+      "mass": 35.453,
+      "group": 17,
+      "period": 3,
+      "row": 3,
+      "col": 17,
+      "cat": "halogen",
+      "outer": 7,
+      "valence": [
+        1
+      ]
+    },
+    {
+      "z": 18,
+      "sym": "Ar",
+      "name": "Argon",
+      "mass": 39.948,
+      "group": 18,
+      "period": 3,
+      "row": 3,
+      "col": 18,
+      "cat": "noble gas",
+      "outer": 8,
+      "valence": [
+        0
+      ]
+    },
+    {
+      "z": 19,
+      "sym": "K",
+      "name": "Potassium",
+      "mass": 39.098,
+      "group": 1,
+      "period": 4,
+      "row": 4,
+      "col": 1,
+      "cat": "alkali metal",
+      "outer": 1,
+      "valence": [
+        1,
+        -1
+      ]
+    },
+    {
+      "z": 20,
+      "sym": "Ca",
+      "name": "Calcium",
+      "mass": 40.078,
+      "group": 2,
+      "period": 4,
+      "row": 4,
+      "col": 2,
+      "cat": "alkaline earth metal",
+      "outer": 2,
+      "valence": [
+        2,
+        -1
+      ]
+    },
+    {
+      "z": 21,
+      "sym": "Sc",
+      "name": "Scandium",
+      "mass": 44.956,
+      "group": 3,
+      "period": 4,
+      "row": 4,
+      "col": 3,
+      "cat": "transition metal",
+      "outer": 3,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 22,
+      "sym": "Ti",
+      "name": "Titanium",
+      "mass": 47.867,
+      "group": 4,
+      "period": 4,
+      "row": 4,
+      "col": 4,
+      "cat": "transition metal",
+      "outer": 4,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 23,
+      "sym": "V",
+      "name": "Vanadium",
+      "mass": 50.944,
+      "group": 5,
+      "period": 4,
+      "row": 4,
+      "col": 5,
+      "cat": "transition metal",
+      "outer": 5,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 24,
+      "sym": "Cr",
+      "name": "Chromium",
+      "mass": 51.996,
+      "group": 6,
+      "period": 4,
+      "row": 4,
+      "col": 6,
+      "cat": "transition metal",
+      "outer": 6,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 25,
+      "sym": "Mn",
+      "name": "Manganese",
+      "mass": 54.938,
+      "group": 7,
+      "period": 4,
+      "row": 4,
+      "col": 7,
+      "cat": "transition metal",
+      "outer": 7,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 26,
+      "sym": "Fe",
+      "name": "Iron",
+      "mass": 55.845,
+      "group": 8,
+      "period": 4,
+      "row": 4,
+      "col": 8,
+      "cat": "transition metal",
+      "outer": 8,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 27,
+      "sym": "Co",
+      "name": "Cobalt",
+      "mass": 58.933,
+      "group": 9,
+      "period": 4,
+      "row": 4,
+      "col": 9,
+      "cat": "transition metal",
+      "outer": 9,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 28,
+      "sym": "Ni",
+      "name": "Nickel",
+      "mass": 58.693,
+      "group": 10,
+      "period": 4,
+      "row": 4,
+      "col": 10,
+      "cat": "transition metal",
+      "outer": 10,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 29,
+      "sym": "Cu",
+      "name": "Copper",
+      "mass": 63.546,
+      "group": 11,
+      "period": 4,
+      "row": 4,
+      "col": 11,
+      "cat": "transition metal",
+      "outer": 11,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 30,
+      "sym": "Zn",
+      "name": "Zinc",
+      "mass": 65.39,
+      "group": 12,
+      "period": 4,
+      "row": 4,
+      "col": 12,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 31,
+      "sym": "Ga",
+      "name": "Gallium",
+      "mass": 69.723,
+      "group": 13,
+      "period": 4,
+      "row": 4,
+      "col": 13,
+      "cat": "post-transition metal",
+      "outer": 3,
+      "valence": [
+        3
+      ]
+    },
+    {
+      "z": 32,
+      "sym": "Ge",
+      "name": "Germanium",
+      "mass": 72.61,
+      "group": 14,
+      "period": 4,
+      "row": 4,
+      "col": 14,
+      "cat": "metalloid",
+      "outer": 4,
+      "valence": [
+        4
+      ]
+    },
+    {
+      "z": 33,
+      "sym": "As",
+      "name": "Arsenic",
+      "mass": 74.922,
+      "group": 15,
+      "period": 4,
+      "row": 4,
+      "col": 15,
+      "cat": "metalloid",
+      "outer": 5,
+      "valence": [
+        3,
+        5
+      ]
+    },
+    {
+      "z": 34,
+      "sym": "Se",
+      "name": "Selenium",
+      "mass": 78.96,
+      "group": 16,
+      "period": 4,
+      "row": 4,
+      "col": 16,
+      "cat": "nonmetal",
+      "outer": 6,
+      "valence": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "z": 35,
+      "sym": "Br",
+      "name": "Bromine",
+      "mass": 79.904,
+      "group": 17,
+      "period": 4,
+      "row": 4,
+      "col": 17,
+      "cat": "halogen",
+      "outer": 7,
+      "valence": [
+        1
+      ]
+    },
+    {
+      "z": 36,
+      "sym": "Kr",
+      "name": "Krypton",
+      "mass": 83.8,
+      "group": 18,
+      "period": 4,
+      "row": 4,
+      "col": 18,
+      "cat": "noble gas",
+      "outer": 8,
+      "valence": [
+        0
+      ]
+    },
+    {
+      "z": 37,
+      "sym": "Rb",
+      "name": "Rubidium",
+      "mass": 85.468,
+      "group": 1,
+      "period": 5,
+      "row": 5,
+      "col": 1,
+      "cat": "alkali metal",
+      "outer": 1,
+      "valence": [
+        1,
+        -1
+      ]
+    },
+    {
+      "z": 38,
+      "sym": "Sr",
+      "name": "Strontium",
+      "mass": 87.62,
+      "group": 2,
+      "period": 5,
+      "row": 5,
+      "col": 2,
+      "cat": "alkaline earth metal",
+      "outer": 2,
+      "valence": [
+        2,
+        -1
+      ]
+    },
+    {
+      "z": 39,
+      "sym": "Y",
+      "name": "Yttrium",
+      "mass": 88.906,
+      "group": 3,
+      "period": 5,
+      "row": 5,
+      "col": 3,
+      "cat": "transition metal",
+      "outer": 3,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 40,
+      "sym": "Zr",
+      "name": "Zirconium",
+      "mass": 91.224,
+      "group": 4,
+      "period": 5,
+      "row": 5,
+      "col": 4,
+      "cat": "transition metal",
+      "outer": 4,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 41,
+      "sym": "Nb",
+      "name": "Niobium",
+      "mass": 92.906,
+      "group": 5,
+      "period": 5,
+      "row": 5,
+      "col": 5,
+      "cat": "transition metal",
+      "outer": 5,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 42,
+      "sym": "Mo",
+      "name": "Molybdenum",
+      "mass": 95.94,
+      "group": 6,
+      "period": 5,
+      "row": 5,
+      "col": 6,
+      "cat": "transition metal",
+      "outer": 6,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 43,
+      "sym": "Tc",
+      "name": "Technetium",
+      "mass": 98.0,
+      "group": 7,
+      "period": 5,
+      "row": 5,
+      "col": 7,
+      "cat": "transition metal",
+      "outer": 7,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 44,
+      "sym": "Ru",
+      "name": "Ruthenium",
+      "mass": 101.07,
+      "group": 8,
+      "period": 5,
+      "row": 5,
+      "col": 8,
+      "cat": "transition metal",
+      "outer": 8,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 45,
+      "sym": "Rh",
+      "name": "Rhodium",
+      "mass": 102.906,
+      "group": 9,
+      "period": 5,
+      "row": 5,
+      "col": 9,
+      "cat": "transition metal",
+      "outer": 9,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 46,
+      "sym": "Pd",
+      "name": "Palladium",
+      "mass": 106.42,
+      "group": 10,
+      "period": 5,
+      "row": 5,
+      "col": 10,
+      "cat": "transition metal",
+      "outer": 10,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 47,
+      "sym": "Ag",
+      "name": "Silver",
+      "mass": 107.868,
+      "group": 11,
+      "period": 5,
+      "row": 5,
+      "col": 11,
+      "cat": "transition metal",
+      "outer": 11,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 48,
+      "sym": "Cd",
+      "name": "Cadmium",
+      "mass": 112.412,
+      "group": 12,
+      "period": 5,
+      "row": 5,
+      "col": 12,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 49,
+      "sym": "In",
+      "name": "Indium",
+      "mass": 114.818,
+      "group": 13,
+      "period": 5,
+      "row": 5,
+      "col": 13,
+      "cat": "post-transition metal",
+      "outer": 3,
+      "valence": [
+        3
+      ]
+    },
+    {
+      "z": 50,
+      "sym": "Sn",
+      "name": "Tin",
+      "mass": 118.711,
+      "group": 14,
+      "period": 5,
+      "row": 5,
+      "col": 14,
+      "cat": "post-transition metal",
+      "outer": 4,
+      "valence": [
+        2,
+        4
+      ]
+    },
+    {
+      "z": 51,
+      "sym": "Sb",
+      "name": "Antimony",
+      "mass": 121.76,
+      "group": 15,
+      "period": 5,
+      "row": 5,
+      "col": 15,
+      "cat": "metalloid",
+      "outer": 5,
+      "valence": [
+        3,
+        5
+      ]
+    },
+    {
+      "z": 52,
+      "sym": "Te",
+      "name": "Tellurium",
+      "mass": 127.6,
+      "group": 16,
+      "period": 5,
+      "row": 5,
+      "col": 16,
+      "cat": "metalloid",
+      "outer": 6,
+      "valence": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "z": 53,
+      "sym": "I",
+      "name": "Iodine",
+      "mass": 126.904,
+      "group": 17,
+      "period": 5,
+      "row": 5,
+      "col": 17,
+      "cat": "halogen",
+      "outer": 7,
+      "valence": [
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "z": 54,
+      "sym": "Xe",
+      "name": "Xenon",
+      "mass": 131.29,
+      "group": 18,
+      "period": 5,
+      "row": 5,
+      "col": 18,
+      "cat": "noble gas",
+      "outer": 8,
+      "valence": [
+        0,
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "z": 55,
+      "sym": "Cs",
+      "name": "Caesium",
+      "mass": 132.905,
+      "group": 1,
+      "period": 6,
+      "row": 6,
+      "col": 1,
+      "cat": "alkali metal",
+      "outer": 1,
+      "valence": [
+        1
+      ]
+    },
+    {
+      "z": 56,
+      "sym": "Ba",
+      "name": "Barium",
+      "mass": 137.328,
+      "group": 2,
+      "period": 6,
+      "row": 6,
+      "col": 2,
+      "cat": "alkaline earth metal",
+      "outer": 2,
+      "valence": [
+        2,
+        -1
+      ]
+    },
+    {
+      "z": 57,
+      "sym": "La",
+      "name": "Lanthanum",
+      "mass": 138.906,
+      "group": 3,
+      "period": 6,
+      "row": 6,
+      "col": 3,
+      "cat": "lanthanoid",
+      "outer": 3,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 58,
+      "sym": "Ce",
+      "name": "Cerium",
+      "mass": 140.116,
+      "group": 4,
+      "period": 8,
+      "row": 8,
+      "col": 4,
+      "cat": "lanthanoid",
+      "outer": 4,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 59,
+      "sym": "Pr",
+      "name": "Praseodymium",
+      "mass": 140.908,
+      "group": 5,
+      "period": 8,
+      "row": 8,
+      "col": 5,
+      "cat": "lanthanoid",
+      "outer": 3,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 60,
+      "sym": "Nd",
+      "name": "Neodymium",
+      "mass": 144.24,
+      "group": 6,
+      "period": 8,
+      "row": 8,
+      "col": 6,
+      "cat": "lanthanoid",
+      "outer": 4,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 61,
+      "sym": "Pm",
+      "name": "Promethium",
+      "mass": 145.0,
+      "group": 7,
+      "period": 8,
+      "row": 8,
+      "col": 7,
+      "cat": "lanthanoid",
+      "outer": 5,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 62,
+      "sym": "Sm",
+      "name": "Samarium",
+      "mass": 150.36,
+      "group": 8,
+      "period": 8,
+      "row": 8,
+      "col": 8,
+      "cat": "lanthanoid",
+      "outer": 6,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 63,
+      "sym": "Eu",
+      "name": "Europium",
+      "mass": 151.964,
+      "group": 9,
+      "period": 8,
+      "row": 8,
+      "col": 9,
+      "cat": "lanthanoid",
+      "outer": 7,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 64,
+      "sym": "Gd",
+      "name": "Gadolinium",
+      "mass": 157.25,
+      "group": 10,
+      "period": 8,
+      "row": 8,
+      "col": 10,
+      "cat": "lanthanoid",
+      "outer": 8,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 65,
+      "sym": "Tb",
+      "name": "Terbium",
+      "mass": 158.925,
+      "group": 11,
+      "period": 8,
+      "row": 8,
+      "col": 11,
+      "cat": "lanthanoid",
+      "outer": 9,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 66,
+      "sym": "Dy",
+      "name": "Dysprosium",
+      "mass": 162.5,
+      "group": 12,
+      "period": 8,
+      "row": 8,
+      "col": 12,
+      "cat": "lanthanoid",
+      "outer": 10,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 67,
+      "sym": "Ho",
+      "name": "Holmium",
+      "mass": 164.93,
+      "group": 13,
+      "period": 8,
+      "row": 8,
+      "col": 13,
+      "cat": "lanthanoid",
+      "outer": 11,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 68,
+      "sym": "Er",
+      "name": "Erbium",
+      "mass": 167.26,
+      "group": 14,
+      "period": 8,
+      "row": 8,
+      "col": 14,
+      "cat": "lanthanoid",
+      "outer": 12,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 69,
+      "sym": "Tm",
+      "name": "Thulium",
+      "mass": 168.934,
+      "group": 15,
+      "period": 8,
+      "row": 8,
+      "col": 15,
+      "cat": "lanthanoid",
+      "outer": 13,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 70,
+      "sym": "Yb",
+      "name": "Ytterbium",
+      "mass": 173.04,
+      "group": 16,
+      "period": 8,
+      "row": 8,
+      "col": 16,
+      "cat": "lanthanoid",
+      "outer": 14,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 71,
+      "sym": "Lu",
+      "name": "Lutetium",
+      "mass": 174.967,
+      "group": 17,
+      "period": 8,
+      "row": 8,
+      "col": 17,
+      "cat": "lanthanoid",
+      "outer": 15,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 72,
+      "sym": "Hf",
+      "name": "Hafnium",
+      "mass": 178.49,
+      "group": 4,
+      "period": 6,
+      "row": 6,
+      "col": 4,
+      "cat": "transition metal",
+      "outer": 4,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 73,
+      "sym": "Ta",
+      "name": "Tantalum",
+      "mass": 180.948,
+      "group": 5,
+      "period": 6,
+      "row": 6,
+      "col": 5,
+      "cat": "transition metal",
+      "outer": 5,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 74,
+      "sym": "W",
+      "name": "Tungsten",
+      "mass": 183.84,
+      "group": 6,
+      "period": 6,
+      "row": 6,
+      "col": 6,
+      "cat": "transition metal",
+      "outer": 6,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 75,
+      "sym": "Re",
+      "name": "Rhenium",
+      "mass": 186.207,
+      "group": 7,
+      "period": 6,
+      "row": 6,
+      "col": 7,
+      "cat": "transition metal",
+      "outer": 7,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 76,
+      "sym": "Os",
+      "name": "Osmium",
+      "mass": 190.23,
+      "group": 8,
+      "period": 6,
+      "row": 6,
+      "col": 8,
+      "cat": "transition metal",
+      "outer": 8,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 77,
+      "sym": "Ir",
+      "name": "Iridium",
+      "mass": 192.217,
+      "group": 9,
+      "period": 6,
+      "row": 6,
+      "col": 9,
+      "cat": "transition metal",
+      "outer": 9,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 78,
+      "sym": "Pt",
+      "name": "Platinum",
+      "mass": 195.078,
+      "group": 10,
+      "period": 6,
+      "row": 6,
+      "col": 10,
+      "cat": "transition metal",
+      "outer": 10,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 79,
+      "sym": "Au",
+      "name": "Gold",
+      "mass": 196.967,
+      "group": 11,
+      "period": 6,
+      "row": 6,
+      "col": 11,
+      "cat": "transition metal",
+      "outer": 11,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 80,
+      "sym": "Hg",
+      "name": "Mercury",
+      "mass": 200.59,
+      "group": 12,
+      "period": 6,
+      "row": 6,
+      "col": 12,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 81,
+      "sym": "Tl",
+      "name": "Thallium",
+      "mass": 204.383,
+      "group": 13,
+      "period": 6,
+      "row": 6,
+      "col": 13,
+      "cat": "post-transition metal",
+      "outer": 3,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 82,
+      "sym": "Pb",
+      "name": "Lead",
+      "mass": 207.2,
+      "group": 14,
+      "period": 6,
+      "row": 6,
+      "col": 14,
+      "cat": "post-transition metal",
+      "outer": 4,
+      "valence": [
+        2,
+        4
+      ]
+    },
+    {
+      "z": 83,
+      "sym": "Bi",
+      "name": "Bismuth",
+      "mass": 208.98,
+      "group": 15,
+      "period": 6,
+      "row": 6,
+      "col": 15,
+      "cat": "post-transition metal",
+      "outer": 5,
+      "valence": [
+        3,
+        5
+      ]
+    },
+    {
+      "z": 84,
+      "sym": "Po",
+      "name": "Polonium",
+      "mass": 209.0,
+      "group": 16,
+      "period": 6,
+      "row": 6,
+      "col": 16,
+      "cat": "metalloid",
+      "outer": 6,
+      "valence": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "z": 85,
+      "sym": "At",
+      "name": "Astatine",
+      "mass": 210.0,
+      "group": 17,
+      "period": 6,
+      "row": 6,
+      "col": 17,
+      "cat": "halogen",
+      "outer": 7,
+      "valence": [
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "z": 86,
+      "sym": "Rn",
+      "name": "Radon",
+      "mass": 222.0,
+      "group": 18,
+      "period": 6,
+      "row": 6,
+      "col": 18,
+      "cat": "noble gas",
+      "outer": 8,
+      "valence": [
+        0
+      ]
+    },
+    {
+      "z": 87,
+      "sym": "Fr",
+      "name": "Francium",
+      "mass": 223.0,
+      "group": 1,
+      "period": 7,
+      "row": 7,
+      "col": 1,
+      "cat": "alkali metal",
+      "outer": 1,
+      "valence": [
+        1
+      ]
+    },
+    {
+      "z": 88,
+      "sym": "Ra",
+      "name": "Radium",
+      "mass": 226.0,
+      "group": 2,
+      "period": 7,
+      "row": 7,
+      "col": 2,
+      "cat": "alkaline earth metal",
+      "outer": 2,
+      "valence": [
+        2,
+        -1
+      ]
+    },
+    {
+      "z": 89,
+      "sym": "Ac",
+      "name": "Actinium",
+      "mass": 227.0,
+      "group": 3,
+      "period": 7,
+      "row": 7,
+      "col": 3,
+      "cat": "actinoid",
+      "outer": 3,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 90,
+      "sym": "Th",
+      "name": "Thorium",
+      "mass": 232.038,
+      "group": 4,
+      "period": 9,
+      "row": 9,
+      "col": 4,
+      "cat": "actinoid",
+      "outer": 4,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 91,
+      "sym": "Pa",
+      "name": "Protactinium",
+      "mass": 231.036,
+      "group": 5,
+      "period": 9,
+      "row": 9,
+      "col": 5,
+      "cat": "actinoid",
+      "outer": 3,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 92,
+      "sym": "U",
+      "name": "Uranium",
+      "mass": 238.029,
+      "group": 6,
+      "period": 9,
+      "row": 9,
+      "col": 6,
+      "cat": "actinoid",
+      "outer": 4,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 93,
+      "sym": "Np",
+      "name": "Neptunium",
+      "mass": 237.0,
+      "group": 7,
+      "period": 9,
+      "row": 9,
+      "col": 7,
+      "cat": "actinoid",
+      "outer": 5,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 94,
+      "sym": "Pu",
+      "name": "Plutonium",
+      "mass": 244.0,
+      "group": 8,
+      "period": 9,
+      "row": 9,
+      "col": 8,
+      "cat": "actinoid",
+      "outer": 6,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 95,
+      "sym": "Am",
+      "name": "Americium",
+      "mass": 243.0,
+      "group": 9,
+      "period": 9,
+      "row": 9,
+      "col": 9,
+      "cat": "actinoid",
+      "outer": 7,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 96,
+      "sym": "Cm",
+      "name": "Curium",
+      "mass": 247.0,
+      "group": 10,
+      "period": 9,
+      "row": 9,
+      "col": 10,
+      "cat": "actinoid",
+      "outer": 8,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 97,
+      "sym": "Bk",
+      "name": "Berkelium",
+      "mass": 247.0,
+      "group": 11,
+      "period": 9,
+      "row": 9,
+      "col": 11,
+      "cat": "actinoid",
+      "outer": 9,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 98,
+      "sym": "Cf",
+      "name": "Californium",
+      "mass": 251.0,
+      "group": 12,
+      "period": 9,
+      "row": 9,
+      "col": 12,
+      "cat": "actinoid",
+      "outer": 10,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 99,
+      "sym": "Es",
+      "name": "Einsteinium",
+      "mass": 252.0,
+      "group": 13,
+      "period": 9,
+      "row": 9,
+      "col": 13,
+      "cat": "actinoid",
+      "outer": 11,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 100,
+      "sym": "Fm",
+      "name": "Fermium",
+      "mass": 257.0,
+      "group": 14,
+      "period": 9,
+      "row": 9,
+      "col": 14,
+      "cat": "actinoid",
+      "outer": 12,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 101,
+      "sym": "Md",
+      "name": "Mendelevium",
+      "mass": 258.0,
+      "group": 15,
+      "period": 9,
+      "row": 9,
+      "col": 15,
+      "cat": "actinoid",
+      "outer": 13,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 102,
+      "sym": "No",
+      "name": "Nobelium",
+      "mass": 259.0,
+      "group": 16,
+      "period": 9,
+      "row": 9,
+      "col": 16,
+      "cat": "actinoid",
+      "outer": 14,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 103,
+      "sym": "Lr",
+      "name": "Lawrencium",
+      "mass": 262.0,
+      "group": 17,
+      "period": 9,
+      "row": 9,
+      "col": 17,
+      "cat": "actinoid",
+      "outer": 15,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 104,
+      "sym": "Rf",
+      "name": "Rutherfordium",
+      "mass": 267.0,
+      "group": 4,
+      "period": 7,
+      "row": 7,
+      "col": 4,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 105,
+      "sym": "Db",
+      "name": "Dubnium",
+      "mass": 268.0,
+      "group": 5,
+      "period": 7,
+      "row": 7,
+      "col": 5,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 106,
+      "sym": "Sg",
+      "name": "Seaborgium",
+      "mass": 269.0,
+      "group": 6,
+      "period": 7,
+      "row": 7,
+      "col": 6,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 107,
+      "sym": "Bh",
+      "name": "Bohrium",
+      "mass": 270.0,
+      "group": 7,
+      "period": 7,
+      "row": 7,
+      "col": 7,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 108,
+      "sym": "Hs",
+      "name": "Hassium",
+      "mass": 269.0,
+      "group": 8,
+      "period": 7,
+      "row": 7,
+      "col": 8,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 109,
+      "sym": "Mt",
+      "name": "Meitnerium",
+      "mass": 278.0,
+      "group": 9,
+      "period": 7,
+      "row": 7,
+      "col": 9,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 110,
+      "sym": "Ds",
+      "name": "Darmstadtium",
+      "mass": 281.0,
+      "group": 10,
+      "period": 7,
+      "row": 7,
+      "col": 10,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 111,
+      "sym": "Rg",
+      "name": "Roentgenium",
+      "mass": 281.0,
+      "group": 11,
+      "period": 7,
+      "row": 7,
+      "col": 11,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 112,
+      "sym": "Cn",
+      "name": "Copernicium",
+      "mass": 285.0,
+      "group": 12,
+      "period": 7,
+      "row": 7,
+      "col": 12,
+      "cat": "transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 113,
+      "sym": "Nh",
+      "name": "Nihonium",
+      "mass": 284.0,
+      "group": 13,
+      "period": 7,
+      "row": 7,
+      "col": 13,
+      "cat": "post-transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 114,
+      "sym": "Fl",
+      "name": "Flerovium",
+      "mass": 289.0,
+      "group": 14,
+      "period": 7,
+      "row": 7,
+      "col": 14,
+      "cat": "post-transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 115,
+      "sym": "Mc",
+      "name": "Moscovium",
+      "mass": 288.0,
+      "group": 15,
+      "period": 7,
+      "row": 7,
+      "col": 15,
+      "cat": "post-transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 116,
+      "sym": "Lv",
+      "name": "Livermorium",
+      "mass": 293.0,
+      "group": 16,
+      "period": 7,
+      "row": 7,
+      "col": 16,
+      "cat": "post-transition metal",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 117,
+      "sym": "Ts",
+      "name": "Tennessine",
+      "mass": 292.0,
+      "group": 17,
+      "period": 7,
+      "row": 7,
+      "col": 17,
+      "cat": "halogen",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    },
+    {
+      "z": 118,
+      "sym": "Og",
+      "name": "Oganesson",
+      "mass": 294.0,
+      "group": 18,
+      "period": 7,
+      "row": 7,
+      "col": 18,
+      "cat": "noble gas",
+      "outer": 2,
+      "valence": [
+        -1
+      ]
+    }
+  ],
+  "typicalOxidationStates": {
+    "H": "+1, −1",
+    "Li": "+1",
+    "Be": "+2",
+    "B": "+3",
+    "C": "−4, +2, +4",
+    "N": "−3, +1, +2, +3, +4, +5",
+    "O": "−2, −1, +2",
+    "F": "−1",
+    "Na": "+1",
+    "Mg": "+2",
+    "Al": "+3",
+    "Si": "−4, +2, +4",
+    "P": "−3, +3, +5",
+    "S": "−2, +2, +4, +6",
+    "Cl": "−1, +1, +3, +5, +7",
+    "K": "+1",
+    "Ca": "+2",
+    "Sc": "+3",
+    "Ti": "+2, +3, +4",
+    "V": "+2, +3, +4, +5",
+    "Cr": "+2, +3, +6",
+    "Mn": "+2, +4, +7",
+    "Fe": "+2, +3",
+    "Co": "+2, +3",
+    "Ni": "+2, +3",
+    "Cu": "+1, +2",
+    "Zn": "+2",
+    "Ga": "+3",
+    "Ge": "+2, +4",
+    "As": "−3, +3, +5",
+    "Se": "−2, +4, +6",
+    "Br": "−1, +1, +3, +5, +7",
+    "Rb": "+1",
+    "Sr": "+2",
+    "Y": "+3",
+    "Zr": "+4",
+    "Nb": "+3, +5",
+    "Mo": "+4, +6",
+    "Tc": "+4, +7",
+    "Ru": "+2, +3, +4, +8",
+    "Rh": "+1, +3",
+    "Pd": "+2, +4",
+    "Ag": "+1",
+    "Cd": "+2",
+    "In": "+1, +3",
+    "Sn": "+2, +4",
+    "Sb": "−3, +3, +5",
+    "Te": "−2, +4, +6",
+    "I": "−1, +1, +5, +7",
+    "Cs": "+1",
+    "Ba": "+2",
+    "La": "+3",
+    "Ce": "+3, +4",
+    "Pr": "+3, +4",
+    "Nd": "+3",
+    "Sm": "+2, +3",
+    "Eu": "+2, +3",
+    "Gd": "+3",
+    "Tb": "+3, +4",
+    "Dy": "+3",
+    "Ho": "+3",
+    "Er": "+3",
+    "Tm": "+2, +3",
+    "Yb": "+2, +3",
+    "Lu": "+3",
+    "Hf": "+4",
+    "Ta": "+5",
+    "W": "+4, +6",
+    "Re": "+4, +6, +7",
+    "Os": "+4, +8",
+    "Ir": "+3, +4",
+    "Pt": "+2, +4",
+    "Au": "+1, +3",
+    "Hg": "+1, +2",
+    "Tl": "+1, +3",
+    "Pb": "+2, +4",
+    "Bi": "+3, +5",
+    "Th": "+4",
+    "Pa": "+4, +5",
+    "U": "+3, +4, +5, +6"
+  }
+}

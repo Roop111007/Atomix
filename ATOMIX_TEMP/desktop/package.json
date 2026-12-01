@@ -1,0 +1,40 @@
+{
+  "name": "atomix-chemistry",
+  "version": "1.0.0",
+  "description": "ATOMIX 3D Chemistry Lab",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:linux": "electron-builder --linux AppImage deb"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "app.atomix.chemistry",
+    "productName": "ATOMIX",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education"
+    }
+  }
+}

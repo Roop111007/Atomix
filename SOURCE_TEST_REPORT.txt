@@ -1,49 +1,49 @@
-CHEMLAB 3D — STATIC VALIDATION REPORT
-====================================
+ATOMIX — RXN RELIABILITY / ONLINE CONNECTION UPDATE
+===================================================
+Build revision: 2026-12-01g
 
-VALIDATED IN THIS BUILD
------------------------
-- The main HTML parsed with Python's HTMLParser.
-- Both inline JavaScript blocks passed Node.js `--check` syntax validation.
-- Static checks confirmed the Rxn workspace is wired immediately after Write.
-- Static checks confirmed 13 concurrent public research tasks are registered and
-  all result counters use the correct total of 13.
-- Static checks confirmed unknown formulas keep an unverified physical state;
-  the old mass-based gas/solid guess is removed.
-- Static checks confirmed generic formula-only compounds receive no invented
-  use, hazard or fact placeholders.
-- Static checks confirmed the compound and reaction workflows fail closed when
-  the Gemini safety screen is unavailable or uncertain.
-- Static checks confirmed image identification is limited to educational
-  textbook/worksheet diagrams, not real-world unknown samples or reagent labels.
-- Static checks confirmed the AI reaction prompt excludes practical procedures
-  and exact operating parameters for risky chemistry.
-- Static checks confirmed fixed bottom navigation, Structure/Properties split
-  shortcuts, smaller labels for larger molecules, and PNG canvas compositing.
-- The optional Android ML Kit bridge and integration instructions are included.
+CHANGES IN THIS REVISION
+------------------------
+- Added a visible Rxn startup connection indicator. It distinguishes local-only
+  mode, online API reachable with AI configured, online API reachable without
+  GEMINI_API_KEY, and a genuine API/network failure.
+- Centralised API endpoint resolution for both HTTPS web hosting and the
+  configured Android/Electron HTTPS API base.
+- Updated the service worker cache to v7, claims clients after activation, and
+  explicitly bypasses /api/* so an API health request cannot be answered with
+  the cached index.html app shell.
+- Added provider and timestamp metadata to the API GET health response without
+  exposing secrets.
+- Bounded Gemini generation requests with an abort timeout.
+- Replaced the precipitation-only flat visual emphasis with a 560-point suspended-solid particle cloud: particles nucleate in the liquid, drift while suspended, aggregate visually and settle into the sediment layer. Colour follows the predicted precipitate. This is explicitly qualitative, not molecular dynamics.
+- Synced the same renderer and service worker into web, Android WebView and
+  Electron source copies.
 
-NOT VERIFIED / REQUIRES DEVICE TESTING
---------------------------------------
-- Live Gemini and public research requests were not executed with a user's
-  network or API key. CORS, timeouts, service availability and API quotas may
-  affect actual results.
-- A full visual screenshot smoke test did not complete in the headless
-  environment because the application runs a continuous animation/render loop.
-  No full visual pass is claimed on that basis.
-- The PNG snapshot, fixed navigation and split-drag behaviour passed static
-  inspection but still need to be exercised on the target Android viewer.
-- The Kotlin ML Kit bridge was not compiled: the uploaded project did not include
-  an Android Gradle project or Android build environment. It must be integrated
-  and compiled by the Android WebView host.
-- No APK was produced.
+EXISTING RXN FUNCTIONALITY RETAINED
+----------------------------------
+- Reactants-only entry (example Pb(NO3)2 + KI).
+- Curated local prediction for supported reactions.
+- Source-backed server-side PubChem / Crossref / OpenAlex / Europe PMC lookup.
+- Optional server-side Gemini product prediction and structured explanation.
+- Reaction review sections and conceptual reaction animation handoff.
 
-RECOMMENDED FIRST DEVICE CHECK
-------------------------------
-Open ChemLab_3D.html on the target phone with internet access. Connect a valid
-Gemini API key in the Rxn tab, then test a routine, low-risk classroom compound
-and equation. Check the source status cards, uncertainty sections, image/pad
-recognition, snapshot and fixed navigation. Integrate the native Kotlin bridge
-into the Android WebView project separately if native ML Kit is required.
+VALIDATION PERFORMED
+--------------------
+- All HTML inline JavaScript blocks parsed with Node.js syntax checks.
+- Precipitate particle geometry/material/update/reset functions included in the synced renderer; runtime visual performance still needs browser/device testing.
+- api/reaction.js passed Node.js syntax validation.
+- All platform copies of index.html were byte-identical.
+- All platform copies of sw.js were byte-identical.
+- Service-worker code inspected to confirm /api/* is excluded from cache routing.
+- API health handler inspected to confirm it reports aiConfigured without
+  disclosing the configured API key.
 
-
-Revision update (2026-11-30): connected native Google ML Kit Digital Ink Recognition to the main formula pad; retained local recognition as browser fallback; added candidate formula normalization and request-stale protection; fixed Android bridge package declaration to match MainActivity. Android APK compilation has not been run in this environment.
+NOT COMPLETED / REQUIRES USER HOSTING OR DEVICE ACCESS
+------------------------------------------------------
+- No deployment was made to the user's Vercel account.
+- No live Gemini key or real upstream API calls were available for testing.
+- Android api-config.js still needs the deployed HTTPS base URL before building
+  an APK; the key itself remains only in Vercel Environment Variables.
+- No APK was built or device-tested in this workspace.
+- The beaker visuals remain educational, qualitative simulations, not
+  atomically accurate molecular dynamics or CFD.

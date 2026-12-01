@@ -1,0 +1,49 @@
+ATOMIX — RXN RELIABILITY / ONLINE CONNECTION UPDATE
+===================================================
+Build revision: 2026-12-01g
+
+CHANGES IN THIS REVISION
+------------------------
+- Added a visible Rxn startup connection indicator. It distinguishes local-only
+  mode, online API reachable with AI configured, online API reachable without
+  GEMINI_API_KEY, and a genuine API/network failure.
+- Centralised API endpoint resolution for both HTTPS web hosting and the
+  configured Android/Electron HTTPS API base.
+- Updated the service worker cache to v7, claims clients after activation, and
+  explicitly bypasses /api/* so an API health request cannot be answered with
+  the cached index.html app shell.
+- Added provider and timestamp metadata to the API GET health response without
+  exposing secrets.
+- Bounded Gemini generation requests with an abort timeout.
+- Replaced the precipitation-only flat visual emphasis with a 560-point suspended-solid particle cloud: particles nucleate in the liquid, drift while suspended, aggregate visually and settle into the sediment layer. Colour follows the predicted precipitate. This is explicitly qualitative, not molecular dynamics.
+- Synced the same renderer and service worker into web, Android WebView and
+  Electron source copies.
+
+EXISTING RXN FUNCTIONALITY RETAINED
+----------------------------------
+- Reactants-only entry (example Pb(NO3)2 + KI).
+- Curated local prediction for supported reactions.
+- Source-backed server-side PubChem / Crossref / OpenAlex / Europe PMC lookup.
+- Optional server-side Gemini product prediction and structured explanation.
+- Reaction review sections and conceptual reaction animation handoff.
+
+VALIDATION PERFORMED
+--------------------
+- All HTML inline JavaScript blocks parsed with Node.js syntax checks.
+- Precipitate particle geometry/material/update/reset functions included in the synced renderer; runtime visual performance still needs browser/device testing.
+- api/reaction.js passed Node.js syntax validation.
+- All platform copies of index.html were byte-identical.
+- All platform copies of sw.js were byte-identical.
+- Service-worker code inspected to confirm /api/* is excluded from cache routing.
+- API health handler inspected to confirm it reports aiConfigured without
+  disclosing the configured API key.
+
+NOT COMPLETED / REQUIRES USER HOSTING OR DEVICE ACCESS
+------------------------------------------------------
+- No deployment was made to the user's Vercel account.
+- No live Gemini key or real upstream API calls were available for testing.
+- Android api-config.js still needs the deployed HTTPS base URL before building
+  an APK; the key itself remains only in Vercel Environment Variables.
+- No APK was built or device-tested in this workspace.
+- The beaker visuals remain educational, qualitative simulations, not
+  atomically accurate molecular dynamics or CFD.
