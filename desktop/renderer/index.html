@@ -945,7 +945,7 @@ let moleculeStyle='ball-stick',activeMoleculeGroup=null;
 function applyMoleculeStyle(style){
   moleculeStyle=style;
   if(activeMoleculeGroup)activeMoleculeGroup.traverse(o=>{
-    if(o.userData.atomRadius){const r=o.userData.atomRadius*(style==='spacefill'?1.62:style==='wireframe'?.43:1);o.scale.setScalar(r)}
+    if(o.userData.atomRadius){const r=o.userData.atomRadius*(style==='spacefill'?1.62:style==='wireframe'?.82:1);o.scale.setScalar(r);if(o.userData.atomMaterial)o.material=style==='wireframe'?o.userData.wireMaterial:o.userData.atomMaterial}
     if(o.userData.bondRadius){const w=style==='wireframe'?.035:o.userData.bondRadius;o.scale.x=w;o.scale.z=w;o.visible=style!=='spacefill'}
   });
   ['bBall','bSpace','bWire'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.classList.toggle('sel',['ball-stick','spacefill','wireframe'][i]===style)});
@@ -989,7 +989,7 @@ function showModel(f){
   while(mg.children.length)mg.remove(mg.children[0]);
   let g;try{g=c.geo()}catch(err){g=inventory(parseF(c.f)||{})()}const A=g.A,B=g.B;let Rm=.5;A.forEach(a=>{Rm=Math.max(Rm,a.p.length()+EL[a.e][2]*g.rs)});
   const k=Math.min(1.75,2.25/Rm),grp=new THREE.Group();
-  A.forEach(a=>{const m=new THREE.Mesh(atomGeo,mat(EL[a.e][1]));const r=EL[a.e][2]*g.rs*0.82;m.userData.atomRadius=r;m.castShadow=true;m.receiveShadow=true;m.scale.setScalar(r);m.position.copy(a.p);grp.add(m);const lb=symSprite(a.e);lb.position.copy(a.p);const labelFloor=A.length>40?.13:(A.length>20?.19:.32),labelFactor=A.length>40?1.0:(A.length>20?1.28:1.75);lb.scale.setScalar(Math.max(labelFloor,r*labelFactor));grp.add(lb)});
+  A.forEach(a=>{const atomMaterial=mat(EL[a.e][1]),wireMaterial=new THREE.MeshBasicMaterial({color:EL[a.e][1],wireframe:true});const m=new THREE.Mesh(atomGeo,atomMaterial);const r=EL[a.e][2]*g.rs*0.82;m.userData.atomRadius=r;m.userData.atomMaterial=atomMaterial;m.userData.wireMaterial=wireMaterial;m.castShadow=true;m.receiveShadow=true;m.scale.setScalar(r);m.position.copy(a.p);grp.add(m);const lb=symSprite(a.e);lb.position.copy(a.p);const labelFloor=A.length>40?.13:(A.length>20?.19:.32),labelFactor=A.length>40?1.0:(A.length>20?1.28:1.75);lb.scale.setScalar(Math.max(labelFloor,r*labelFactor));grp.add(lb)});
   B.forEach(b=>{const p=A[b[0]].p,q=A[b[1]].p,dir=q.clone().sub(p),len=dir.length(),mid=p.clone().add(q).multiplyScalar(.5);
     const n=b[2],th=b[3],perp=new V3(0,0,1).cross(dir.clone().normalize());if(perp.lengthSq()<.01)perp.set(0,1,0).cross(dir).normalize();perp.normalize();
     for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.2,m=new THREE.Mesh(bondGeo,mat(th?'#7f90b0':'#c9d3e6'));const w=th?.04:(n>1?.065:.1);m.userData.bondRadius=w;m.castShadow=true;m.receiveShadow=true;m.scale.set(w,len,w);m.position.copy(mid).addScaledVector(perp,off);m.quaternion.setFromUnitVectors(new V3(0,1,0),dir.clone().normalize());grp.add(m)}});
