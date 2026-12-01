@@ -941,6 +941,15 @@ $('#fi').addEventListener('input',()=>{mainRecognizeSeq++;document.body.classLis
 const Q=$('#quick');COMMON.forEach(f=>{const b=document.createElement('button');b.className='chip';b.innerHTML=`<i class="dot" style="background:${DB[f].col}"></i><span>${fmt(f)}</span>`;b.onclick=()=>addChem(f);Q.appendChild(b)});
 /* ============ THREE.JS ============ */
 let renderer=null,cam,gl=$('#gl'),glOK=false;
+let moleculeStyle='ball-stick',activeMoleculeGroup=null;
+function applyMoleculeStyle(style){
+  moleculeStyle=style;
+  if(activeMoleculeGroup)activeMoleculeGroup.traverse(o=>{
+    if(o.userData.atomRadius){const r=o.userData.atomRadius*(style==='spacefill'?1.62:style==='wireframe'?.43:1);o.scale.setScalar(r)}
+    if(o.userData.bondRadius){const w=style==='wireframe'?.035:o.userData.bondRadius;o.scale.x=w;o.scale.z=w;o.visible=style!=='spacefill'}
+  });
+  ['bBall','bSpace','bWire'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.classList.toggle('sel',['ball-stick','spacefill','wireframe'][i]===style)});
+}
 const sceneM=new THREE.Scene(),sceneL=new THREE.Scene();
 const vM={rx:.25,ry:0,z:8,drag:false},vL={rx:.12,ry:.35,z:11.5,drag:false};
 // Higher-resolution geometry and physically based surfaces give the models a
@@ -966,11 +975,12 @@ const mat=(col,o)=>matC[col]||(matC[col]=new THREE.MeshPhysicalMaterial(Object.a
 },o||{})));
 function lights(sc){
   const hemi=new THREE.HemisphereLight(0xeaf3ff,0x172033,.9);sc.add(hemi);
-  const key=new THREE.DirectionalLight(0xfff1df,1.35);key.position.set(-4,6,7);sc.add(key);
+  const key=new THREE.DirectionalLight(0xfff1df,1.55);key.position.set(-4,6,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.5;key.shadow.camera.far=28;key.shadow.bias=-.00018;sc.add(key);
   const fill=new THREE.DirectionalLight(0x8bbdff,.72);fill.position.set(5,2,4);sc.add(fill);
   const rim=new THREE.DirectionalLight(0x9aaeff,1.05);rim.position.set(1,3,-6);sc.add(rim);
   const bounce=new THREE.DirectionalLight(0xffd7bd,.22);bounce.position.set(-3,-2,4);sc.add(bounce);
 }
+sceneM.background=new THREE.Color(0x0b1220);sceneL.background=new THREE.Color(0x0b1220);sceneL.fog=new THREE.Fog(0x0b1220,17,38);
 lights(sceneM);lights(sceneL);
 const mg=new THREE.Group();sceneM.add(mg);
 function showModel(f){
@@ -979,12 +989,12 @@ function showModel(f){
   while(mg.children.length)mg.remove(mg.children[0]);
   let g;try{g=c.geo()}catch(err){g=inventory(parseF(c.f)||{})()}const A=g.A,B=g.B;let Rm=.5;A.forEach(a=>{Rm=Math.max(Rm,a.p.length()+EL[a.e][2]*g.rs)});
   const k=Math.min(1.75,2.25/Rm),grp=new THREE.Group();
-  A.forEach(a=>{const m=new THREE.Mesh(atomGeo,mat(EL[a.e][1]));const r=EL[a.e][2]*g.rs*0.82;m.scale.setScalar(r);m.position.copy(a.p);grp.add(m);const lb=symSprite(a.e);lb.position.copy(a.p);const labelFloor=A.length>40?.13:(A.length>20?.19:.32),labelFactor=A.length>40?1.0:(A.length>20?1.28:1.75);lb.scale.setScalar(Math.max(labelFloor,r*labelFactor));grp.add(lb)});
+  A.forEach(a=>{const m=new THREE.Mesh(atomGeo,mat(EL[a.e][1]));const r=EL[a.e][2]*g.rs*0.82;m.userData.atomRadius=r;m.castShadow=true;m.receiveShadow=true;m.scale.setScalar(r);m.position.copy(a.p);grp.add(m);const lb=symSprite(a.e);lb.position.copy(a.p);const labelFloor=A.length>40?.13:(A.length>20?.19:.32),labelFactor=A.length>40?1.0:(A.length>20?1.28:1.75);lb.scale.setScalar(Math.max(labelFloor,r*labelFactor));grp.add(lb)});
   B.forEach(b=>{const p=A[b[0]].p,q=A[b[1]].p,dir=q.clone().sub(p),len=dir.length(),mid=p.clone().add(q).multiplyScalar(.5);
     const n=b[2],th=b[3],perp=new V3(0,0,1).cross(dir.clone().normalize());if(perp.lengthSq()<.01)perp.set(0,1,0).cross(dir).normalize();perp.normalize();
-    for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.2,m=new THREE.Mesh(bondGeo,mat(th?'#7f90b0':'#c9d3e6'));const w=th?.04:(n>1?.065:.1);m.scale.set(w,len,w);m.position.copy(mid).addScaledVector(perp,off);m.quaternion.setFromUnitVectors(new V3(0,1,0),dir.clone().normalize());grp.add(m)}});
+    for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.2,m=new THREE.Mesh(bondGeo,mat(th?'#7f90b0':'#c9d3e6'));const w=th?.04:(n>1?.065:.1);m.userData.bondRadius=w;m.castShadow=true;m.receiveShadow=true;m.scale.set(w,len,w);m.position.copy(mid).addScaledVector(perp,off);m.quaternion.setFromUnitVectors(new V3(0,1,0),dir.clone().normalize());grp.add(m)}});
   if(g.ionic&&g.ions?.length){const picks=[];for(const typ of ['cation','anion']){const pool=g.ions.filter(x=>x.kind===typ&&x.charge);if(pool.length)picks.push(pool[0])}picks.forEach((ion,i)=>{const chip=ionBadgeSprite(ion.formula,ion.charge,ion.kind);chip.position.copy(ion.center).add(new V3(0,1.25,0));grp.add(chip)})}
-  grp.scale.setScalar(k);mg.add(grp);
+  grp.scale.setScalar(k);mg.add(grp);activeMoleculeGroup=grp;applyMoleculeStyle(moleculeStyle);
   const box=new THREE.Box3().setFromObject(grp),ctr=box.getCenter(new V3());grp.position.sub(ctr);
   vM.z=clamp(Rm*k*3.1+3.5,7,18);
   $('#lbl').innerHTML=fmt(f);const ov=$('#ionicOverlay'),ip=ionicParts(f);if(ov){if(g.ionic&&ip&&ip.cation.q&&ip.anion.q){const net=ip.catN*ip.cation.q+ip.anN*ip.anion.q;ov.innerHTML=`<div class="ion-head">IONIC CRYSTAL · ELECTROSTATIC IONS · CHARGES SHOWN</div><div class="species">${eqSub(ip.cation.f)}<sup>${ionChargeText(ip.cation.q)}</sup><small>CATION · ${ip.catN} PER FORMULA UNIT</small></div><div class="species anion">${eqSub(ip.anion.f)}<sup>${ionChargeText(ip.anion.q)}</sup><small>ANION · ${ip.anN} PER FORMULA UNIT</small></div><div class="ion-net">NET CHARGE: ${ip.catN} × (+${ip.cation.q}) + ${ip.anN} × (−${Math.abs(ip.anion.q)}) = ${net} · NEUTRAL</div>`;ov.style.display='flex'}else if(g.ionic||c.bond.toLowerCase().includes('ionic')){ov.innerHTML='<div class="ion-head">IONIC LATTICE · CHARGE ASSIGNMENT NOT VERIFIED</div><div class="species">NOT VERIFIED</div>';ov.style.display='flex'}else{ov.innerHTML='';ov.style.display='none'}}renderModelPanel(g)}
@@ -1000,6 +1010,11 @@ function renderModelPanel(geometry=null){
   P.innerHTML=`<div class="card"><div class="head"><div class="sw" style="background:${c.col}"></div><div class="fl"><h2>${fmt(c.f)} · ${c.n}</h2><div class="sub"><span class="badge">${ST[c.st]}</span>${c.haz.split(' ').map(h=>`<span class="badge b-${h}">${{corrosive:'☣ Corrosive',toxic:'☠ Toxic',flammable:'🔥 Flammable',oxidiser:'⚡ Oxidiser',oxiser:'⚡ Oxidiser',irritant:'⚠ Irritant',harmful:'⚠ Harmful',safe:'✔ Low hazard'}[h]||h}</span>`).join('')}</div></div></div>
     ${infoHTML(c)}${ionicInfoHTML(c.f,geometry?.ionicCharges)|| (c.bond.toLowerCase().includes('ionic')?'<div class="w ion-card"><b>⚠ IONIC CLASSIFICATION</b><div class="mini">Bonding is marked ionic, but the compact charge database could not assign a verified cation/anion pair. The model will not invent charges.</div></div>':'')}<div class="lbl">Atoms in the model</div><div class="leg">${els.map(e=>`<span><i class="dot" style="background:${EL[e][1]}"></i>${e}${cnt[e]>1?' ×'+cnt[e]:''}</span>`).join('')}</div>
 
+  <!-- Molecular display styles: geometry is unchanged; only its visual representation changes. -->
+  <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+    <button id="bBall" class="chip">Ball &amp; stick</button><button id="bSpace" class="chip">Space-filling</button><button id="bWire" class="chip">Wireframe</button>
+  </div>
+  <div class="mini">Molecular geometry is based on ATOMIX's available structure data. Formula-only fallback models are schematic, not experimentally determined structures.</div>
   <!-- View toggles + export (features 3,9,10) -->
   <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
     <button id="bLewis" class="chip">Lewis / e⁻ dots</button>
@@ -1009,11 +1024,13 @@ function renderModelPanel(geometry=null){
 
   <div class="row"><button id="bToLab" class="go fl">🧪 Use in Lab</button><button id="bRem">Remove</button></div><div class="mini">Drag / touch-drag to rotate · pinch or wheel to zoom · auto-spin pauses while dragging${c.bond.startsWith('Ionic')?' · ionic lattice: ions are not joined by covalent bond sticks; bonds inside polyatomic ions are shown':''}${c.bond&&c.bond.includes('°')?' · '+c.bond:''}</div>
   <div class="mini" style="margin-top:4px;opacity:.85">${c.look||''}${c.fact&&c.fact!=='–'?' · '+c.fact:''}</div></div>`;
+  $('#bBall').onclick=()=>applyMoleculeStyle('ball-stick');$('#bSpace').onclick=()=>applyMoleculeStyle('spacefill');$('#bWire').onclick=()=>applyMoleculeStyle('wireframe');applyMoleculeStyle(moleculeStyle);
   $('#bToLab').onclick=()=>{S.sel.add(S.cur);renderTray();go('lab')};
   $('#bRem').onclick=()=>{const f=S.cur;S.bench=S.bench.filter(x=>x!==f);S.sel.delete(f);S.cur=S.bench[0]||null;renderTray();if(S.cur)showModel(S.cur);else go('write')}}
 /* --- lab scene --- */
 const lab=new THREE.Group();sceneL.add(lab);
-const M=(g,c,o)=>new THREE.Mesh(g,new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.36,metalness:.12,clearcoat:.22,clearcoatRoughness:.28},o||{})));
+const M=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.32,metalness:.1,clearcoat:.38,clearcoatRoughness:.2},o||{})));m.castShadow=true;m.receiveShadow=true;return m};
+const labFloor=M(new THREE.PlaneGeometry(60,60),0x101827,{roughness:.94,metalness:0});labFloor.rotation.x=-Math.PI/2;labFloor.position.y=-.17;labFloor.receiveShadow=true;lab.add(labFloor);
 const table=M(new THREE.CylinderGeometry(4.2,4.2,.15,64),0x1f2b45);table.position.y=-.075;lab.add(table);
 const stove=new THREE.Group();lab.add(stove);
 const sb=M(new THREE.CylinderGeometry(1.2,1.4,.35,32),0x3b4458);sb.position.y=.17;stove.add(sb);
@@ -1224,7 +1241,7 @@ function simTick(dt){
 function addNote(t){const n=$('#notes');n.value+=(n.value?'\n\n':'')+'• '+t.replace(/<[^>]+>/g,'');save('chemlab.notes',n.value)}
 $('#notes').value=load('chemlab.notes');$('#notes').addEventListener('input',e=>save('chemlab.notes',e.target.value));$('#bNc').onclick=()=>{$('#notes').value='';save('chemlab.notes','')};
 /* ============ RENDER LOOP / INPUT ============ */
-function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,powerPreference:'default',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true}catch(e){glOK=false;toast('3D is not supported on this device')}}
+function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true}catch(e){glOK=false;toast('3D is not supported on this device')}}
 function onResize(){const r=$('#stage').getBoundingClientRect();if(r.width<2||r.height<2)return;if(renderer){renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}inkSize()}
 addEventListener('resize',onResize);if(window.ResizeObserver)new ResizeObserver(onResize).observe($('#stage'));
 const ptrs=new Map();let pinch0=0;
