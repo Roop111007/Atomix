@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+global.window = {};
+global.document = { readyState: 'loading', addEventListener() {} };
+require('../chemistry-fixes.js');
+const C = window.ATOMIXChemistry;
+assert.ok(C, 'chemistry engine should be exported');
+assert.equal(C.validateFormula('C9H1').valid, false, 'C9H1 must be rejected');
+assert.equal(C.oxidationStates('SO4^2-', 0).ox.S, 6, 'sulfate sulfur must be +6');
+assert.equal(C.oxidationStates('OF2', 0).ox.O, 2, 'oxygen in OF2 must be +2');
+assert.equal(C.oxidationStates('CrO5', 0).ox.Cr, 6, 'chromium in CrO5 must be +6');
+assert.equal(C.oxidationStates('H2O2', 0).ox.O, -1, 'peroxide oxygen must be -1');
+const nitrate = C.oxidationStates('NaNO3', 0).ox;
+assert.equal(nitrate.Na, 1);
+assert.equal(nitrate.N, 5);
+assert.equal(nitrate.O, -2);
+const ammonium = C.oxidationStates('NH4+', 0).ox;
+assert.equal(ammonium.N, -3);
+console.log('ATOMIX chemistry regression tests passed.');
