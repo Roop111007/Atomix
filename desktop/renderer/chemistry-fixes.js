@@ -93,10 +93,11 @@
     if(a.H && ox.H===undefined) ox.H=(els.some(e=>G1.includes(e)||G2.includes(e))?-1:1);
     for(const e of HAL)if(a[e]&&ox[e]===undefined)ox[e]=-1;
     const unknown=els.filter(e=>ox[e]===undefined&&!(siteStates&&siteStates[e]));
+    const siteSum=siteStates?Object.values(siteStates).flat().reduce((sum,site)=>sum+site.count*site.value,0):0;
     const fixedSum=Object.entries(ox).reduce((n,[e,v])=>n+v*a[e],0);
     if(unknown.length>1)throw Error('Cannot determine a unique oxidation state: more than one element has an unknown state ('+unknown.join(', ')+').');
-    if(unknown.length===1)ox[unknown[0]]=(charge-fixedSum)/a[unknown[0]];
-    else if(Math.abs(fixedSum-charge)>1e-8)throw Error('The usual oxidation-state rules do not balance to the stated overall charge. Check the formula and charge.');
+    if(unknown.length===1)ox[unknown[0]]=(charge-fixedSum-siteSum)/a[unknown[0]];
+    else if(Math.abs(fixedSum+siteSum-charge)>1e-8)throw Error('The usual oxidation-state rules do not balance to the stated overall charge. Check the formula and charge.');
     return {ox,siteStates,note:notes.concat(['Sum of oxidation states equals the overall charge.']).join(' ')};
   }
   window.ATOMIXChemistry={parseFormula,validateFormula,oxidationStates};
@@ -115,7 +116,7 @@
         const r=oxidationStates(input.value,charge.value);
         const rows=Object.entries(r.ox).map(([el,v])=>el+': <b>'+fmtOx(v)+'</b>');
         if(r.siteStates)Object.entries(r.siteStates).forEach(([el,sites])=>sites.forEach(site=>rows.push(el+' ('+site.label+' ×'+site.count+'): <b>'+fmtOx(site.value)+'</b>')));
-        out.innerHTML=rows.join(' · ')+'<br><span class="mini">'+r.note+'</span';
+        out.innerHTML=rows.join(' · ')+'<br><span class="mini">'+r.note+'</span>';
       } catch(err) {out.textContent=err.message;}
     },true);
     // Prevent obvious impossible formulae from entering the structure generator.
