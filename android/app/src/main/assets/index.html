@@ -11,6 +11,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-selec
 #stage{position:relative;flex:1;min-height:260px;background:radial-gradient(ellipse at 50% 35%,#1b2c52,#0b1220 75%);overflow:hidden}
 .t-write #stage{background:#0e1830 repeating-linear-gradient(transparent 0 71px,rgba(120,160,255,.10) 71px 72px)}
 #gl,#ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#molRemote3d{position:absolute;inset:0;display:none;z-index:2;background:#0b1220;touch-action:pan-y}
 #ink{display:none;cursor:crosshair}
 .t-write #ink{display:block}.t-write #gl{display:none}
 #hint{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font:24px/1.5 "Bradley Hand","Segoe Print","Comic Sans MS",cursive;color:#7f97c9;pointer-events:none}
@@ -224,7 +225,7 @@ body.focus-properties #panel .pg{opacity:1!important;pointer-events:auto!importa
 <script src="./api-config.js"></script>
 </head><body class="t-write empty">
 <div id="stage">
- <canvas id="gl"></canvas><canvas id="ink"></canvas>
+ <canvas id="gl"></canvas><div id="molRemote3d" aria-label="PubChem 3D molecular structure"></div><canvas id="ink"></canvas>
  <div id="hint">✏️ Write a chemical formula<small>Write clearly; tap the correct suggestion to teach the reader · e.g. HCl · NaOH · CuSO4 · H2O</small></div>
  <div id="banner"></div><div id="temp">🌡 27 °C</div><div id="lbl"></div>
 <div id="ionicOverlay" aria-live="polite"></div><div id="toast"></div><div id="atomixBuild" style="position:absolute;left:8px;bottom:8px;z-index:20;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#9ec5ff;font:11px/1.2 system-ui;pointer-events:none">ATOMIX build 2026-12-01g</div>
@@ -941,6 +942,21 @@ $('#fi').addEventListener('input',()=>{mainRecognizeSeq++;document.body.classLis
 const Q=$('#quick');COMMON.forEach(f=>{const b=document.createElement('button');b.className='chip';b.innerHTML=`<i class="dot" style="background:${DB[f].col}"></i><span>${fmt(f)}</span>`;b.onclick=()=>addChem(f);Q.appendChild(b)});
 /* ============ THREE.JS ============ */
 let renderer=null,cam,gl=$('#gl'),glOK=false;
+let remote3dViewer=null,remote3dLoad=null,remote3dFormula=null;
+function syncRemoteMoleculeVisibility(){const el=$('#molRemote3d');const active=!!(remote3dViewer&&S.tab==='model'&&S.cur&&DB[S.cur]?.online?.sdf);if(el)el.style.display=active?'block':'none';gl.style.visibility=active?'hidden':'visible'}
+function load3DMol(){if(window.$3Dmol)return Promise.resolve(window.$3Dmol);if(remote3dLoad)return remote3dLoad;remote3dLoad=new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js';sc.async=true;sc.onload=()=>window.$3Dmol?resolve(window.$3Dmol):reject(new Error('3Dmol.js did not initialize'));sc.onerror=()=>reject(new Error('Could not load 3Dmol.js'));document.head.appendChild(sc)});return remote3dLoad}
+async function showPubChem3D(c){if(!c?.online?.sdf||!$('#molRemote3d'))return;const formula=c.f,sdf=c.online.sdf;try{const lib=await load3DMol();if(S.cur!==formula||S.tab!=='model')return;if(!remote3dViewer){remote3dViewer=lib.createViewer('molRemote3d',{backgroundColor:'#0b1220',antialias:true,disableFog:false});}if(remote3dFormula!==formula){remote3dViewer.clear();remote3dViewer.addModel(sdf,'sdf');remote3dFormula=formula;}applyRemote3DStyle(moleculeStyle);remote3dViewer.zoomTo();remote3dViewer.resize();remote3dViewer.render();syncRemoteMoleculeVisibility();}catch(e){console.warn('PubChem 3D viewer unavailable; retaining ATOMIX renderer',e);syncRemoteMoleculeVisibility()}}
+function applyRemote3DStyle(style){if(!remote3dViewer)return;remote3dViewer.removeAllSurfaces();if(style==='spacefill')remote3dViewer.setStyle({}, {sphere:{scale:1}});else if(style==='wireframe')remote3dViewer.setStyle({}, {line:{linewidth:2}});else remote3dViewer.setStyle({}, {stick:{radius:.16},sphere:{scale:.25}});remote3dViewer.render()}
+let moleculeStyle='ball-stick',activeMoleculeGroup=null;
+function applyMoleculeStyle(style){
+  moleculeStyle=style;
+  if(activeMoleculeGroup)activeMoleculeGroup.traverse(o=>{
+    if(o.userData.atomRadius){const r=o.userData.atomRadius*(style==='spacefill'?1.62:style==='wireframe'?.82:1);o.scale.setScalar(r);if(o.userData.atomMaterial)o.material=style==='wireframe'?o.userData.wireMaterial:o.userData.atomMaterial}
+    if(o.userData.bondRadius){const w=style==='wireframe'?.035:o.userData.bondRadius;o.scale.x=w;o.scale.z=w;o.visible=style!=='spacefill'}
+  });
+  applyRemote3DStyle(style);
+  ['bBall','bSpace','bWire'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.classList.toggle('sel',['ball-stick','spacefill','wireframe'][i]===style)});
+}
 const sceneM=new THREE.Scene(),sceneL=new THREE.Scene();
 const vM={rx:.25,ry:0,z:8,drag:false},vL={rx:.12,ry:.35,z:11.5,drag:false};
 // Higher-resolution geometry and physically based surfaces give the models a
@@ -966,25 +982,27 @@ const mat=(col,o)=>matC[col]||(matC[col]=new THREE.MeshPhysicalMaterial(Object.a
 },o||{})));
 function lights(sc){
   const hemi=new THREE.HemisphereLight(0xeaf3ff,0x172033,.9);sc.add(hemi);
-  const key=new THREE.DirectionalLight(0xfff1df,1.35);key.position.set(-4,6,7);sc.add(key);
+  const key=new THREE.DirectionalLight(0xfff1df,1.55);key.position.set(-4,6,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.5;key.shadow.camera.far=28;key.shadow.bias=-.00018;sc.add(key);
   const fill=new THREE.DirectionalLight(0x8bbdff,.72);fill.position.set(5,2,4);sc.add(fill);
   const rim=new THREE.DirectionalLight(0x9aaeff,1.05);rim.position.set(1,3,-6);sc.add(rim);
   const bounce=new THREE.DirectionalLight(0xffd7bd,.22);bounce.position.set(-3,-2,4);sc.add(bounce);
 }
+sceneM.background=new THREE.Color(0x0b1220);sceneL.background=new THREE.Color(0x0b1220);sceneL.fog=new THREE.Fog(0x0b1220,17,38);
 lights(sceneM);lights(sceneL);
 const mg=new THREE.Group();sceneM.add(mg);
 function showModel(f){
   if(window.__resolveFormula)f=window.__resolveFormula(f)||f;
   S.cur=f;const c=DB[f];renderTray();onlineCompoundResearch(c);if(!c.info)research(c);
+  const structureStatus=$('#molStructureStatus');if(structureStatus)structureStatus.textContent=c.structureSource==='PubChem 3-D record'?'Verified 3D conformer supplied by PubChem.':c.online?.found===false?'No verified PubChem 3D conformer was matched; showing a clearly identified schematic model.':'Retrieving a verified online 3D conformer from PubChem…';
   while(mg.children.length)mg.remove(mg.children[0]);
   let g;try{g=c.geo()}catch(err){g=inventory(parseF(c.f)||{})()}const A=g.A,B=g.B;let Rm=.5;A.forEach(a=>{Rm=Math.max(Rm,a.p.length()+EL[a.e][2]*g.rs)});
   const k=Math.min(1.75,2.25/Rm),grp=new THREE.Group();
-  A.forEach(a=>{const m=new THREE.Mesh(atomGeo,mat(EL[a.e][1]));const r=EL[a.e][2]*g.rs*0.82;m.scale.setScalar(r);m.position.copy(a.p);grp.add(m);const lb=symSprite(a.e);lb.position.copy(a.p);const labelFloor=A.length>40?.13:(A.length>20?.19:.32),labelFactor=A.length>40?1.0:(A.length>20?1.28:1.75);lb.scale.setScalar(Math.max(labelFloor,r*labelFactor));grp.add(lb)});
+  A.forEach(a=>{const atomMaterial=mat(EL[a.e][1]),wireMaterial=new THREE.MeshBasicMaterial({color:EL[a.e][1],wireframe:true});const m=new THREE.Mesh(atomGeo,atomMaterial);const r=EL[a.e][2]*g.rs*0.82;m.userData.atomRadius=r;m.userData.atomMaterial=atomMaterial;m.userData.wireMaterial=wireMaterial;m.castShadow=true;m.receiveShadow=true;m.scale.setScalar(r);m.position.copy(a.p);grp.add(m);const lb=symSprite(a.e);lb.position.copy(a.p);const labelFloor=A.length>40?.13:(A.length>20?.19:.32),labelFactor=A.length>40?1.0:(A.length>20?1.28:1.75);lb.scale.setScalar(Math.max(labelFloor,r*labelFactor));grp.add(lb)});
   B.forEach(b=>{const p=A[b[0]].p,q=A[b[1]].p,dir=q.clone().sub(p),len=dir.length(),mid=p.clone().add(q).multiplyScalar(.5);
     const n=b[2],th=b[3],perp=new V3(0,0,1).cross(dir.clone().normalize());if(perp.lengthSq()<.01)perp.set(0,1,0).cross(dir).normalize();perp.normalize();
-    for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.2,m=new THREE.Mesh(bondGeo,mat(th?'#7f90b0':'#c9d3e6'));const w=th?.04:(n>1?.065:.1);m.scale.set(w,len,w);m.position.copy(mid).addScaledVector(perp,off);m.quaternion.setFromUnitVectors(new V3(0,1,0),dir.clone().normalize());grp.add(m)}});
+    for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.2,m=new THREE.Mesh(bondGeo,mat(th?'#7f90b0':'#c9d3e6'));const w=th?.04:(n>1?.065:.1);m.userData.bondRadius=w;m.castShadow=true;m.receiveShadow=true;m.scale.set(w,len,w);m.position.copy(mid).addScaledVector(perp,off);m.quaternion.setFromUnitVectors(new V3(0,1,0),dir.clone().normalize());grp.add(m)}});
   if(g.ionic&&g.ions?.length){const picks=[];for(const typ of ['cation','anion']){const pool=g.ions.filter(x=>x.kind===typ&&x.charge);if(pool.length)picks.push(pool[0])}picks.forEach((ion,i)=>{const chip=ionBadgeSprite(ion.formula,ion.charge,ion.kind);chip.position.copy(ion.center).add(new V3(0,1.25,0));grp.add(chip)})}
-  grp.scale.setScalar(k);mg.add(grp);
+  grp.scale.setScalar(k);mg.add(grp);activeMoleculeGroup=grp;applyMoleculeStyle(moleculeStyle);if(c.online?.sdf)showPubChem3D(c);else{remote3dFormula=null;syncRemoteMoleculeVisibility()}
   const box=new THREE.Box3().setFromObject(grp),ctr=box.getCenter(new V3());grp.position.sub(ctr);
   vM.z=clamp(Rm*k*3.1+3.5,7,18);
   $('#lbl').innerHTML=fmt(f);const ov=$('#ionicOverlay'),ip=ionicParts(f);if(ov){if(g.ionic&&ip&&ip.cation.q&&ip.anion.q){const net=ip.catN*ip.cation.q+ip.anN*ip.anion.q;ov.innerHTML=`<div class="ion-head">IONIC CRYSTAL · ELECTROSTATIC IONS · CHARGES SHOWN</div><div class="species">${eqSub(ip.cation.f)}<sup>${ionChargeText(ip.cation.q)}</sup><small>CATION · ${ip.catN} PER FORMULA UNIT</small></div><div class="species anion">${eqSub(ip.anion.f)}<sup>${ionChargeText(ip.anion.q)}</sup><small>ANION · ${ip.anN} PER FORMULA UNIT</small></div><div class="ion-net">NET CHARGE: ${ip.catN} × (+${ip.cation.q}) + ${ip.anN} × (−${Math.abs(ip.anion.q)}) = ${net} · NEUTRAL</div>`;ov.style.display='flex'}else if(g.ionic||c.bond.toLowerCase().includes('ionic')){ov.innerHTML='<div class="ion-head">IONIC LATTICE · CHARGE ASSIGNMENT NOT VERIFIED</div><div class="species">NOT VERIFIED</div>';ov.style.display='flex'}else{ov.innerHTML='';ov.style.display='none'}}renderModelPanel(g)}
@@ -1000,6 +1018,11 @@ function renderModelPanel(geometry=null){
   P.innerHTML=`<div class="card"><div class="head"><div class="sw" style="background:${c.col}"></div><div class="fl"><h2>${fmt(c.f)} · ${c.n}</h2><div class="sub"><span class="badge">${ST[c.st]}</span>${c.haz.split(' ').map(h=>`<span class="badge b-${h}">${{corrosive:'☣ Corrosive',toxic:'☠ Toxic',flammable:'🔥 Flammable',oxidiser:'⚡ Oxidiser',oxiser:'⚡ Oxidiser',irritant:'⚠ Irritant',harmful:'⚠ Harmful',safe:'✔ Low hazard'}[h]||h}</span>`).join('')}</div></div></div>
     ${infoHTML(c)}${ionicInfoHTML(c.f,geometry?.ionicCharges)|| (c.bond.toLowerCase().includes('ionic')?'<div class="w ion-card"><b>⚠ IONIC CLASSIFICATION</b><div class="mini">Bonding is marked ionic, but the compact charge database could not assign a verified cation/anion pair. The model will not invent charges.</div></div>':'')}<div class="lbl">Atoms in the model</div><div class="leg">${els.map(e=>`<span><i class="dot" style="background:${EL[e][1]}"></i>${e}${cnt[e]>1?' ×'+cnt[e]:''}</span>`).join('')}</div>
 
+  <!-- Molecular display styles: geometry is unchanged; only its visual representation changes. -->
+  <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+    <button id="bBall" class="chip">Ball &amp; stick</button><button id="bSpace" class="chip">Space-filling</button><button id="bWire" class="chip">Wireframe</button>
+  </div>
+  <div class="mini" id="molStructureStatus">Checking for a verified online 3D molecular conformer…</div>
   <!-- View toggles + export (features 3,9,10) -->
   <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
     <button id="bLewis" class="chip">Lewis / e⁻ dots</button>
@@ -1009,11 +1032,13 @@ function renderModelPanel(geometry=null){
 
   <div class="row"><button id="bToLab" class="go fl">🧪 Use in Lab</button><button id="bRem">Remove</button></div><div class="mini">Drag / touch-drag to rotate · pinch or wheel to zoom · auto-spin pauses while dragging${c.bond.startsWith('Ionic')?' · ionic lattice: ions are not joined by covalent bond sticks; bonds inside polyatomic ions are shown':''}${c.bond&&c.bond.includes('°')?' · '+c.bond:''}</div>
   <div class="mini" style="margin-top:4px;opacity:.85">${c.look||''}${c.fact&&c.fact!=='–'?' · '+c.fact:''}</div></div>`;
+  $('#bBall').onclick=()=>applyMoleculeStyle('ball-stick');$('#bSpace').onclick=()=>applyMoleculeStyle('spacefill');$('#bWire').onclick=()=>applyMoleculeStyle('wireframe');applyMoleculeStyle(moleculeStyle);
   $('#bToLab').onclick=()=>{S.sel.add(S.cur);renderTray();go('lab')};
   $('#bRem').onclick=()=>{const f=S.cur;S.bench=S.bench.filter(x=>x!==f);S.sel.delete(f);S.cur=S.bench[0]||null;renderTray();if(S.cur)showModel(S.cur);else go('write')}}
 /* --- lab scene --- */
 const lab=new THREE.Group();sceneL.add(lab);
-const M=(g,c,o)=>new THREE.Mesh(g,new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.36,metalness:.12,clearcoat:.22,clearcoatRoughness:.28},o||{})));
+const M=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.32,metalness:.1,clearcoat:.38,clearcoatRoughness:.2},o||{})));m.castShadow=true;m.receiveShadow=true;return m};
+const labFloor=M(new THREE.PlaneGeometry(60,60),0x101827,{roughness:.94,metalness:0});labFloor.rotation.x=-Math.PI/2;labFloor.position.y=-.17;labFloor.receiveShadow=true;lab.add(labFloor);
 const table=M(new THREE.CylinderGeometry(4.2,4.2,.15,64),0x1f2b45);table.position.y=-.075;lab.add(table);
 const stove=new THREE.Group();lab.add(stove);
 const sb=M(new THREE.CylinderGeometry(1.2,1.4,.35,32),0x3b4458);sb.position.y=.17;stove.add(sb);
@@ -1224,8 +1249,8 @@ function simTick(dt){
 function addNote(t){const n=$('#notes');n.value+=(n.value?'\n\n':'')+'• '+t.replace(/<[^>]+>/g,'');save('chemlab.notes',n.value)}
 $('#notes').value=load('chemlab.notes');$('#notes').addEventListener('input',e=>save('chemlab.notes',e.target.value));$('#bNc').onclick=()=>{$('#notes').value='';save('chemlab.notes','')};
 /* ============ RENDER LOOP / INPUT ============ */
-function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,powerPreference:'default',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true}catch(e){glOK=false;toast('3D is not supported on this device')}}
-function onResize(){const r=$('#stage').getBoundingClientRect();if(r.width<2||r.height<2)return;if(renderer){renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}inkSize()}
+function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true}catch(e){glOK=false;toast('3D is not supported on this device')}}
+function onResize(){const r=$('#stage').getBoundingClientRect();if(r.width<2||r.height<2)return;if(renderer){renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}if(remote3dViewer)remote3dViewer.resize();inkSize()}
 addEventListener('resize',onResize);if(window.ResizeObserver)new ResizeObserver(onResize).observe($('#stage'));
 const ptrs=new Map();let pinch0=0;
 gl.addEventListener('pointerdown',e=>{gl.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}audio()});
@@ -1238,7 +1263,7 @@ gl.addEventListener('wheel',e=>{const v=S.tab==='lab'?vL:vM;v.z=clamp(v.z+e.delt
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
   if(S.tab==='lab'||S.phase==='run'||S.phase==='pour'||S.phase==='wait'||S.fizz>.01)simTick(dt);else if(AC)soundTick(0,false);
-  if(!glOK||S.tab==='write'||S.tab==='notes')return;
+  syncRemoteMoleculeVisibility();if(!glOK||S.tab==='write'||S.tab==='notes')return;
   if(S.tab==='lab'){lab.rotation.y=vL.ry;cam.position.set(0,5.6+vL.rx*4,vL.z);cam.lookAt(0,2.7,0);renderer.render(sceneL,cam)}
   else{if(!vM.drag)vM.ry+=dt*.45;mg.rotation.y=vM.ry;mg.rotation.x=vM.rx;cam.position.set(0,0,vM.z);cam.lookAt(0,0,0);renderer.render(sceneM,cam)}}
 /* ============ CHEMICAL REFERENCE ============ */
@@ -1865,6 +1890,7 @@ function applyOnlineCompound(c,p){
   if(p.annotations?.length)c.info.liveSections=p.annotations;
   c.info.src=[...new Set([...(c.info.src||[]),...(p.sources||[p.source||'PubChem'])])];
   if(p.sdf){const g=sdfGeo(p.sdf);if(g){c.geo=g;c.structureSource='PubChem 3-D record';}}
+  const structureStatus=$('#molStructureStatus');if(structureStatus&&S.cur===c.f)structureStatus.textContent=c.structureSource==='PubChem 3-D record'?'Verified 3D conformer supplied by PubChem.':'No verified PubChem 3D conformer available for this record; showing a schematic model.';
   renderIf(c);
 }
 /* ================= CHEMLAB ULTIMATE WORKBENCH ================= */
