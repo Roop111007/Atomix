@@ -899,11 +899,12 @@ function normalizeMLKitFormula(value){
 }
 // Rank likely handwriting confusions against ATOMIX's chemistry database.
 // Corrections are presented as suggestions, never silently accepted.
+const CHEMISTRY_FORMULA_HINTS=new Set(['H2O','H2O2','NH3','CH4','CO','CO2','HCl','HBr','HI','HNO3','H2SO4','H3PO4','H2CO3','HNO2','CH3COOH','NaOH','KOH','Ca(OH)2','NaCl','KCl','CaCl2','AgNO3','Pb(NO3)2','KI','Na2CO3','NaHCO3','CaCO3','CuSO4','FeCl3','FeSO4','MgSO4','ZnSO4','BaCl2','BaSO4','AgCl','PbI2','CuO','Fe2O3','Al2O3','Na2SO4','KNO3','NH4Cl']);
 function chemistryAwareFormulaCandidates(value){
   const raw=normalizeMLKitFormula(value),pool=new Set([raw]);let frontier=[raw];
   const swaps=[['C','O'],['O','C'],['9','4'],['4','9'],['0','O'],['O','0'],['I','1'],['1','I']];
   for(let depth=0;depth<2;depth++){const next=[];for(const base of frontier)for(const [from,to] of swaps)for(let i=0;i<base.length;i++)if(base[i]===from){const v=base.slice(0,i)+to+base.slice(i+1);if(!pool.has(v)){pool.add(v);next.push(v)}}frontier=next}
-  return [...pool].filter(f=>parseF(f)).map(f=>({f,known:!!DB[f]})).sort((a,b)=>Number(b.known)-Number(a.known)).map(x=>x.f);
+  return [...pool].filter(f=>parseF(f)).map(f=>({f,known:!!DB[f]||CHEMISTRY_FORMULA_HINTS.has(f)})).sort((a,b)=>Number(b.known)-Number(a.known)).map(x=>x.f);
 }
 let nativeFormulaNoticeShown=false;
 async function recognize(){
@@ -927,7 +928,7 @@ async function recognize(){
       const raw=normalizeMLKitFormula(item?.text);
       for(const f of chemistryAwareFormulaCandidates(raw)){
         if(!f||!parseF(f)||seen.has(f))continue;seen.add(f);
-        const repaired=f!==raw&&!!DB[f];
+        const repaired=f!==raw&&(!!DB[f]||CHEMISTRY_FORMULA_HINTS.has(f));
         nativeItems.push({f,sub:(DB[f]?.n||'Valid formula')+(repaired?' · chemistry-aware suggestion':' · Google ML Kit'),native:true,repaired});
         if(nativeItems.length>=8)break;
       }
@@ -2075,6 +2076,7 @@ window.CL={S,DB,recognizeStrokes,aiReadInk,solvePH,matchDB,bestString,recognize,
     }
   }
   handle.addEventListener("pointerdown",e=>{
+    try{handle.setPointerCapture(e.pointerId)}catch(_){}
     dragging=true;moved=false;handle.__dragged=false;startY=e.clientY;
     const m=getMode(curTab());
     // Always measure current visual height; if fully collapsed, start from a small value so drag can open it
