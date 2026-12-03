@@ -18,9 +18,6 @@ import com.google.mlkit.vision.digitalink.recognition.WritingArea
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import com.google.mlkit.vision.barcode.Barcode
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
 import com.google.mlkit.vision.objects.ObjectDetection
@@ -146,33 +143,6 @@ class ChemLabMLKitBridge(
         val payloadLiteral = JSONObject.quote(result.toString())
         val js = "window.ChemLabMLKitCallback && window.ChemLabMLKitCallback($idLiteral, $payloadLiteral);"
         webView.post { webView.evaluateJavascript(js, null) }
-    }
-
-    /** Scan all supported barcode formats from a base64 image payload. */
-    @JavascriptInterface
-    fun scanBarcodes(requestId: String, payload: String) {
-        processImagePayload(requestId, payload, "Barcode scanning failed") { image, done ->
-            val options = BarcodeScannerOptions.Builder()
-                .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
-                .build()
-            val scanner = BarcodeScanning.getClient(options)
-            scanner.process(image)
-                .addOnSuccessListener { results ->
-                    val items = JSONArray()
-                    results.forEach { code ->
-                        items.put(JSONObject()
-                            .put("rawValue", code.rawValue ?: "")
-                            .put("displayValue", code.displayValue ?: "")
-                            .put("format", code.format))
-                    }
-                    done(JSONObject().put("barcodes", items))
-                    scanner.close()
-                }
-                .addOnFailureListener { error ->
-                    done(JSONObject().put("error", error.message ?: "Barcode scanning failed"))
-                    scanner.close()
-                }
-        }
     }
 
     /** Label visible content in an image using ML Kit's general image-labeling model. */
