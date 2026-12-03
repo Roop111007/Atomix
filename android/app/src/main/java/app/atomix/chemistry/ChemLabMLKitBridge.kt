@@ -25,10 +25,6 @@ import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
 import com.google.mlkit.vision.objects.ObjectDetection
 import com.google.mlkit.vision.objects.defaults.ObjectDetectorOptions
-import com.google.mlkit.nl.languageid.LanguageIdentification
-import com.google.mlkit.nl.translate.TranslateLanguage
-import com.google.mlkit.nl.translate.Translation
-import com.google.mlkit.nl.translate.TranslatorOptions
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -240,67 +236,6 @@ class ChemLabMLKitBridge(
                     done(JSONObject().put("error", error.message ?: "Object detection failed"))
                     detector.close()
                 }
-        }
-    }
-
-    /** Identify the most likely language of a supplied text string. */
-    @JavascriptInterface
-    fun identifyLanguage(requestId: String, payload: String) {
-        try {
-            val text = JSONObject(payload).optString("text")
-            val identifier = LanguageIdentification.getClient()
-            identifier.identifyLanguage(text)
-                .addOnSuccessListener { language ->
-                    callback(requestId, JSONObject().put("languageTag", language))
-                    identifier.close()
-                }
-                .addOnFailureListener { error ->
-                    callback(requestId, JSONObject().put("error", error.message ?: "Language identification failed"))
-                    identifier.close()
-                }
-        } catch (error: Exception) {
-            callback(requestId, JSONObject().put("error", error.message ?: "Invalid language payload"))
-        }
-    }
-
-    /** Translate text between supported BCP-47 language tags, downloading models on demand. */
-    @JavascriptInterface
-    fun translateText(requestId: String, payload: String) {
-        try {
-            val json = JSONObject(payload)
-            val text = json.optString("text")
-            val sourceTag = json.optString("sourceLanguage")
-            val targetTag = json.optString("targetLanguage")
-            val source = TranslateLanguage.fromLanguageTag(sourceTag)
-            val target = TranslateLanguage.fromLanguageTag(targetTag)
-            if (source == null || target == null) {
-                callback(requestId, JSONObject().put("error", "Unsupported source or target language tag"))
-                return
-            }
-            val translator = Translation.getClient(
-                TranslatorOptions.Builder()
-                    .setSourceLanguage(source)
-                    .setTargetLanguage(target)
-                    .build()
-            )
-            translator.downloadModelIfNeeded(DownloadConditions.Builder().build())
-                .addOnSuccessListener {
-                    translator.translate(text)
-                        .addOnSuccessListener { translated ->
-                            callback(requestId, JSONObject().put("text", translated))
-                            translator.close()
-                        }
-                        .addOnFailureListener { error ->
-                            callback(requestId, JSONObject().put("error", error.message ?: "Translation failed"))
-                            translator.close()
-                        }
-                }
-                .addOnFailureListener { error ->
-                    callback(requestId, JSONObject().put("error", error.message ?: "Could not download translation model"))
-                    translator.close()
-                }
-        } catch (error: Exception) {
-            callback(requestId, JSONObject().put("error", error.message ?: "Invalid translation payload"))
         }
     }
 
