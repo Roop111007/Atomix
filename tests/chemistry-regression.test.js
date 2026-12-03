@@ -16,3 +16,19 @@ assert.equal(nitrate.O, -2);
 const ammonium = C.oxidationStates('NH4+', 0).ox;
 assert.equal(ammonium.N, -3);
 console.log('ATOMIX chemistry regression tests passed.');
+
+const fs = require('node:fs');
+const appCopies = [
+  'index.html',
+  'web/index.html',
+  'android/app/src/main/assets/index.html',
+  'desktop/renderer/index.html'
+];
+for (const file of appCopies) {
+  const source = fs.readFileSync(file, 'utf8');
+  assert.match(source, /const ionKey=base\+'\^'/, file + ': charged ions must have their own database key');
+  assert.match(source, /DB\[ionKey\]=c;return c/, file + ': charged ions must not overwrite neutral compounds');
+  assert.doesNotMatch(source, /d\('NaNO3','Sodium nitrate'/, file + ': no one-off sodium nitrate model');
+  assert.match(source, /\{f:'NO3',q:-1\}/, file + ': nitrate must be handled by the shared ion table');
+}
+console.log('ATOMIX shared-ion architecture checks passed.');
