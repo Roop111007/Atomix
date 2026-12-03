@@ -32,3 +32,9 @@ for (const file of appCopies) {
   assert.match(source, /\{f:'NO3',q:-1\}/, file + ': nitrate must be handled by the shared ion table');
 }
 console.log('ATOMIX shared-ion architecture checks passed.');
+
+const cr = C.oxidationStates('CrO5', 0);
+assert.equal(cr.ox.Cr, 6);
+assert.equal(cr.ox.O, undefined, 'CrO5 must not report a fictitious average oxygen oxidation state');
+assert.deepEqual(cr.siteStates.O.map(x => [x.count, x.value]), [[1, -2], [4, -1]]);
+assert.equal(C.parseFormula('SO4²⁻').charge, -2, 'superscript ionic charge must parse');
