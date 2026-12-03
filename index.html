@@ -592,8 +592,9 @@ function lookup(q){
    if(im&&!DB[q]){const base=im[1].replace(/\s/g,''),mag=+(im[2]||1),sign=im[3]==='+'?'+':'−',bc=parseF(base);
      if(bc){const ENAME={NO3:'Nitrate',NO2:'Nitrite',SO4:'Sulfate',SO3:'Sulfite',CO3:'Carbonate',HCO3:'Hydrogen carbonate',PO4:'Phosphate',OH:'Hydroxide',NH4:'Ammonium',CN:'Cyanide',MnO4:'Permanganate',CrO4:'Chromate',Cr2O7:'Dichromate',ClO3:'Chlorate',ClO4:'Perchlorate',CH3COO:'Acetate',HSO4:'Hydrogen sulfate',Cl:'Chloride',Br:'Bromide',I:'Iodide',F:'Fluoride',O:'Oxide',S:'Sulfide',Na:'Sodium',K:'Potassium',Ca:'Calcium',Mg:'Magnesium',Al:'Aluminium',Fe:'Iron',Cu:'Copper',Zn:'Zinc',Ag:'Silver',H3O:'Hydronium'};
        const c0=lookup(base);if(c0){const ch=(mag>1?mag:'')+sign,nm=(ENAME[base]||c0.n)+(sign==='+'?' cation':' anion');
-         const c=Object.assign({},c0,{n:nm+' ('+base+' '+ch+')',al:[],bond:'Charged ion ('+ch+') — found in salts and solutions, not as a neutral substance',look:'Ion – not an isolable neutral substance',tags:(c0.tags||[]).filter(t=>t!=='generic').concat('ion')});
-         DB[base]=c;return c}}}}
+         const ionKey=base+'^'+(sign==='+'?'+':'-')+(mag>1?mag:'');
+         const c=Object.assign({},c0,{f:ionKey,n:nm+' ('+base+' '+ch+')',al:[],bond:'Charged ion ('+ch+') — found in salts and solutions, not as a neutral substance',look:'Ion – not an isolable neutral substance',tags:(c0.tags||[]).filter(t=>t!=='generic').concat('ion')});
+         DB[ionKey]=c;return c}}}}
   if(DB[q])return DB[q];
   const low=q.toLowerCase().replace(/\s/g,'');
   for(const k in DB)if(k.toLowerCase()===low)return DB[k];
@@ -2056,7 +2057,7 @@ window.CL={S,DB,recognizeStrokes,aiReadInk,solvePH,matchDB,bestString,recognize,
     if(!dragging)return;const dy=e.clientY-startY;
     if(!moved&&Math.abs(dy)<6)return;
     if(!moved){moved=true;handle.__dragged=true;body.classList.add("resizing");const t=curTab();if(t in DEF){saveMode(t,"split");body.classList.remove("focus-structure","focus-properties")}}
-    setSplitHeight(startH-dy);
+    setSplitHeight(startH+dy);
   }
   function end(){
     window.removeEventListener("pointermove",onMove);window.removeEventListener("pointerup",end);window.removeEventListener("pointercancel",end);
@@ -2674,5 +2675,6 @@ setTimeout(addVoiceButton, 600);
 })();
 
 </script>
+<script src="./chemistry-fixes.js?v=1"></script>
 <script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
 </body></html>
