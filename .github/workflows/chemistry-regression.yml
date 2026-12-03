@@ -1,0 +1,22 @@
+name: Chemistry regression tests
+on:
+  push:
+    branches: [main, "fix/**"]
+  pull_request:
+    branches: [main]
+jobs:
+  chemistry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check chemistry-fixes.js
+      - run: node tests/chemistry-regression.test.js
+      - name: Check chemistry fixes are loaded in all app builds
+        run: |
+          grep -q 'chemistry-fixes.js' index.html
+          grep -q 'chemistry-fixes.js' web/index.html
+          grep -q 'chemistry-fixes.js' android/app/src/main/assets/index.html
+          grep -q 'chemistry-fixes.js' desktop/renderer/index.html
