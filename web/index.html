@@ -2041,7 +2041,7 @@ window.CL={S,DB,recognizeStrokes,aiReadInk,solvePH,matchDB,bestString,recognize,
     if(!dragging)return;const dy=e.clientY-startY;
     if(!moved&&Math.abs(dy)<6)return;
     if(!moved){moved=true;handle.__dragged=true;body.classList.add("resizing");const t=curTab();if(t in DEF){saveMode(t,"split");body.classList.remove("focus-structure","focus-properties")}}
-    setSplitHeight(startH-dy);
+    setSplitHeight(startH+dy);
   }
   function end(){
     window.removeEventListener("pointermove",onMove);window.removeEventListener("pointerup",end);window.removeEventListener("pointercancel",end);
