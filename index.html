@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <title>ATOMIX — 3D Chemistry Lab</title>
-<!-- ATOMIX_UI_REV 2026-12-01e | reactants-first online Rxn -->
+<!-- ATOMIX_UI_REV 2026-12-03a | mobile stability + chemistry-aware ink -->
 <style>
 :root{--bg:#0b1220;--pn:#131d33;--pn2:#1a2744;--fg:#e8eefc;--mut:#8da0c4;--ac:#4f8cff;--ok:#34d399;--warn:#fb923c;--bd:rgba(255,255,255,.1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -25,6 +25,9 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-selec
 .t-model #lbl{display:block}
 #toast{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(10,16,30,.92);border:1px solid var(--bd);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5;max-width:90%;text-align:center}
 #toast.on{opacity:1}
+/* Give the 3D model its full screen height; keep the chemical tray in Lab. */
+body.t-model #tray,body.t-model #histFav{display:none!important}
+body.t-model #panel{padding-top:10px}
 #tray{display:flex;gap:12px;overflow-x:auto;padding:12px 14px;background:var(--pn);border-top:1px solid var(--bd);min-height:56px;touch-action:pan-x;-webkit-overflow-scrolling:touch}
 #tray:empty::before{content:"Your bench is empty – write a formula above";color:var(--mut);font-size:13px;align-self:center}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:20px;border:1px solid var(--bd);background:var(--pn2);color:var(--fg);font:inherit;font-weight:600}
@@ -894,6 +897,14 @@ function normalizeMLKitFormula(value){
   for(const candidate of tries){if(candidate&&parseF(candidate))return candidate}
   return s;
 }
+// Rank likely handwriting confusions against ATOMIX's chemistry database.
+// Corrections are presented as suggestions, never silently accepted.
+function chemistryAwareFormulaCandidates(value){
+  const raw=normalizeMLKitFormula(value),pool=new Set([raw]);let frontier=[raw];
+  const swaps=[['C','O'],['O','C'],['9','4'],['4','9'],['0','O'],['O','0'],['I','1'],['1','I']];
+  for(let depth=0;depth<2;depth++){const next=[];for(const base of frontier)for(const [from,to] of swaps)for(let i=0;i<base.length;i++)if(base[i]===from){const v=base.slice(0,i)+to+base.slice(i+1);if(!pool.has(v)){pool.add(v);next.push(v)}}frontier=next}
+  return [...pool].filter(f=>parseF(f)).map(f=>({f,known:!!DB[f]})).sort((a,b)=>Number(b.known)-Number(a.known)).map(x=>x.f);
+}
 let nativeFormulaNoticeShown=false;
 async function recognize(){
   if(!strokes.length)return;
@@ -913,11 +924,14 @@ async function recognize(){
     const nativeItems=[],seen=new Set();
     const candidates=Array.isArray(result?.candidates)?result.candidates:(result?.text?[{text:result.text}]:[]);
     for(const item of candidates){
-      const f=normalizeMLKitFormula(item?.text);
-      if(!f||!parseF(f)||seen.has(f))continue;
-      seen.add(f);
-      nativeItems.push({f,sub:(DB[f]?.n||'Valid formula')+' · Google ML Kit',native:true});
-      if(nativeItems.length>=5)break;
+      const raw=normalizeMLKitFormula(item?.text);
+      for(const f of chemistryAwareFormulaCandidates(raw)){
+        if(!f||!parseF(f)||seen.has(f))continue;seen.add(f);
+        const repaired=f!==raw&&!!DB[f];
+        nativeItems.push({f,sub:(DB[f]?.n||'Valid formula')+(repaired?' · chemistry-aware suggestion':' · Google ML Kit'),native:true,repaired});
+        if(nativeItems.length>=8)break;
+      }
+      if(nativeItems.length>=8)break;
     }
     if(!nativeItems.length)return local;
     const merged=[...nativeItems,...(local?.list||[]).filter(x=>!seen.has(x.f))].slice(0,8);
@@ -929,7 +943,7 @@ async function recognize(){
       box.appendChild(b);
     });
     $('#fi').value=merged[0].f;
-    toast('Google ML Kit suggested '+merged[0].f+' · check it, then tap Add');
+    toast((merged[0].repaired?'Chemistry-aware suggestion: ':'Google ML Kit suggested ')+merged[0].f+' · check it, then tap Add');
     return{raw:merged[0].f,list:merged,cs:local?.cs||[]};
   }catch(error){
     if(seq===mainRecognizeSeq)console.warn('Main formula ML Kit recognition unavailable; keeping local suggestions.',error);
@@ -981,11 +995,11 @@ const mat=(col,o)=>matC[col]||(matC[col]=new THREE.MeshPhysicalMaterial(Object.a
   reflectivity:.72,bumpMap:atomMicroSurface,bumpScale:.007
 },o||{})));
 function lights(sc){
-  const hemi=new THREE.HemisphereLight(0xeaf3ff,0x172033,.9);sc.add(hemi);
-  const key=new THREE.DirectionalLight(0xfff1df,1.55);key.position.set(-4,6,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.5;key.shadow.camera.far=28;key.shadow.bias=-.00018;sc.add(key);
-  const fill=new THREE.DirectionalLight(0x8bbdff,.72);fill.position.set(5,2,4);sc.add(fill);
-  const rim=new THREE.DirectionalLight(0x9aaeff,1.05);rim.position.set(1,3,-6);sc.add(rim);
-  const bounce=new THREE.DirectionalLight(0xffd7bd,.22);bounce.position.set(-3,-2,4);sc.add(bounce);
+  const hemi=new THREE.HemisphereLight(0xeaf2ff,0x18243a,.68);sc.add(hemi);
+  const key=new THREE.DirectionalLight(0xffffff,1.05);key.position.set(-4,6,7);key.castShadow=false;sc.add(key);
+  const fill=new THREE.DirectionalLight(0xa9c9ff,.48);fill.position.set(5,2,4);sc.add(fill);
+  const rim=new THREE.DirectionalLight(0xc5d5ff,.55);rim.position.set(1,3,-6);sc.add(rim);
+  const bounce=new THREE.DirectionalLight(0xdce8ff,.08);bounce.position.set(-3,-2,4);sc.add(bounce);
 }
 sceneM.background=new THREE.Color(0x0b1220);sceneL.background=new THREE.Color(0x0b1220);sceneL.fog=new THREE.Fog(0x0b1220,17,38);
 lights(sceneM);lights(sceneL);
@@ -1064,7 +1078,7 @@ const pptM=new THREE.Mesh(new THREE.CylinderGeometry(1.03,1.03,1,48),new THREE.M
 const PPT_N=560,pptPos=new Float32Array(PPT_N*3),pptBirth=new Float32Array(PPT_N),pptX=new Float32Array(PPT_N),pptZ=new Float32Array(PPT_N),pptPhase=new Float32Array(PPT_N);
 for(let i=0;i<PPT_N;i++){pptPos[i*3]=pptPos[i*3+1]=pptPos[i*3+2]=-999;pptBirth[i]=Math.random()*.58;pptPhase[i]=Math.random()*Math.PI*2;const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.82;pptX[i]=Math.cos(a)*r;pptZ[i]=Math.sin(a)*r;}
 const pptGeo=new THREE.BufferGeometry();pptGeo.setAttribute('position',new THREE.BufferAttribute(pptPos,3));
-const pptCloudMat=new THREE.PointsMaterial({color:0xffd400,size:.075,transparent:true,opacity:0,depthWrite:false,sizeAttenuation:true,roughness:1});
+const pptCloudMat=new THREE.PointsMaterial({color:0xe6eaf2,size:.075,transparent:true,opacity:0,depthWrite:false,sizeAttenuation:true});
 const pptCloud=new THREE.Points(pptGeo,pptCloudMat);pptCloud.frustumCulled=false;pptCloud.renderOrder=4;beaker.add(pptCloud);
 function resetPrecipitateCloud(){pptCloudMat.opacity=0;for(let i=0;i<PPT_N;i++){pptPos[i*3]=pptPos[i*3+1]=pptPos[i*3+2]=-999;}pptGeo.attributes.position.needsUpdate=true;}
 function updatePrecipitateCloud(){
@@ -1086,7 +1100,7 @@ const foamM=new THREE.Mesh(new THREE.CylinderGeometry(1.14,1.08,1,24),new THREE.
 const solidsG=new THREE.Group();beaker.add(solidsG);
 const aiAtomsG=new THREE.Group();beaker.add(aiAtomsG);let aiActors=[];
 function clearAIParticles(){while(aiAtomsG.children.length){const o=aiAtomsG.children[0];aiAtomsG.remove(o);o.traverse?.(x=>{if(x.geometry)x.geometry.dispose();if(x.isSprite&&x.material?.map)x.material.map.dispose();if(x.isSprite&&x.material)x.material.dispose()})}aiActors=[]}
-function makeAIParticleLabel(label){const c=document.createElement('canvas');c.width=256;c.height=72;const x=c.getContext('2d');x.fillStyle='rgba(8,18,35,.82)';x.fillRect(4,4,248,64);x.font='bold 30px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(label,128,36,236);const tex=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(.42,.12,1);sp.position.y=.18;sp.renderOrder=12;return sp}
+function makeAIParticleLabel(label){const c=document.createElement('canvas');c.width=256;c.height=72;const x=c.getContext('2d');x.fillStyle='rgba(8,18,35,.82)';x.fillRect(4,4,248,64);x.font='bold 30px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(label,128,36,236);const tex=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(.42,.12,1);sp.position.y=.18;sp.renderOrder=12;sp.visible=false;return sp}
 function makeAIParticles(items){clearAIParticles();(items||[]).slice(0,4).forEach((item,i)=>{const f=item.id,cp=parseF(f)||{},els=Object.keys(cp),g=new THREE.Group();let idx=0;for(const e of els){for(let n=0;n<Math.min(cp[e],3)&&idx<7;n++,idx++){const ang=idx*2.399,rad=idx===0?0:.065+idx*.008,m=new THREE.Mesh(new THREE.SphereGeometry(.048,16,12),mat(EL[e]?.[1]||'#aab6c8'));m.position.set(Math.cos(ang)*rad,Math.sin(ang)*rad,.03*(idx%2));g.add(m)}}if(!idx){const m=new THREE.Mesh(new THREE.SphereGeometry(.06,16,12),mat('#b7c6dc'));g.add(m)}g.add(makeAIParticleLabel(f));const startX=items.length===1?0:(i%2===0?-.28:.28),startZ=(i-Math.floor(items.length/2))*.05;g.position.set(startX,.28+i*.04,startZ);aiAtomsG.add(g);aiActors.push({g,startX,startZ,index:i,formula:f})})}
 function aiParticleTick(){
   if(!aiActors.length||!['run','done'].includes(S.phase))return;
@@ -1249,7 +1263,7 @@ function simTick(dt){
 function addNote(t){const n=$('#notes');n.value+=(n.value?'\n\n':'')+'• '+t.replace(/<[^>]+>/g,'');save('chemlab.notes',n.value)}
 $('#notes').value=load('chemlab.notes');$('#notes').addEventListener('input',e=>save('chemlab.notes',e.target.value));$('#bNc').onclick=()=>{$('#notes').value='';save('chemlab.notes','')};
 /* ============ RENDER LOOP / INPUT ============ */
-function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true}catch(e){glOK=false;toast('3D is not supported on this device')}}
+function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:false,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.shadowMap.enabled=false;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true;gl.addEventListener('webglcontextlost',e=>{e.preventDefault();glOK=false;toast('3D graphics paused to protect device memory. Reopen the 3D tab.')},{once:true});}catch(e){glOK=false;toast('3D is not supported on this device')}}
 function onResize(){const r=$('#stage').getBoundingClientRect();if(r.width<2||r.height<2)return;if(renderer){renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}if(remote3dViewer)remote3dViewer.resize();inkSize()}
 addEventListener('resize',onResize);if(window.ResizeObserver)new ResizeObserver(onResize).observe($('#stage'));
 const ptrs=new Map();let pinch0=0;
@@ -1260,10 +1274,10 @@ gl.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
   if(ptrs.size===2){const [a,b]=[...ptrs.values()],dd=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)v.z=clamp(v.z*pinch0/dd,S.tab==='lab'?7:4,S.tab==='lab'?18:16);pinch0=dd}});
 const up=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)vM.drag=vL.drag=false;pinch0=0};gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
 gl.addEventListener('wheel',e=>{const v=S.tab==='lab'?vL:vM;v.z=clamp(v.z+e.deltaY*.01,4,18)},{passive:true});
-let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
+let last=performance.now(),lastRender=0;
+function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;return}const dt=Math.min((now-last)/1000,.05);last=now;
   if(S.tab==='lab'||S.phase==='run'||S.phase==='pour'||S.phase==='wait'||S.fizz>.01)simTick(dt);else if(AC)soundTick(0,false);
-  syncRemoteMoleculeVisibility();if(!glOK||S.tab==='write'||S.tab==='notes')return;
+  syncRemoteMoleculeVisibility();if(!glOK||S.tab==='write'||S.tab==='notes')return;if(now-lastRender<33)return;lastRender=now;
   if(S.tab==='lab'){lab.rotation.y=vL.ry;cam.position.set(0,5.6+vL.rx*4,vL.z);cam.lookAt(0,2.7,0);renderer.render(sceneL,cam)}
   else{if(!vM.drag)vM.ry+=dt*.45;mg.rotation.y=vM.ry;mg.rotation.x=vM.rx;cam.position.set(0,0,vM.z);cam.lookAt(0,0,0);renderer.render(sceneM,cam)}}
 /* ============ CHEMICAL REFERENCE ============ */
