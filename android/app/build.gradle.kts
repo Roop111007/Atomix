@@ -12,6 +12,8 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "1.0.2"
+        // Target the ARM64 Android devices used for ATOMIX testing; omit unused x86 ABIs to shrink the APK.
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
