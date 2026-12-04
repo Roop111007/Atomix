@@ -32,6 +32,18 @@ for (const file of appCopies) {
   assert.match(source, /\{f:'NO3',q:-1\}/, file + ': nitrate must be handled by the shared ion table');
 }
 console.log('ATOMIX shared-ion architecture checks passed.');
+const appSources = appCopies.map(file => fs.readFileSync(file, 'utf8'));
+assert.ok(appSources.every(source => source === appSources[0]),
+  'Web, Android, desktop and root app HTML must be byte-identical to prevent platform drift.');
+const swCopies = ['sw.js', 'web/sw.js', 'android/app/src/main/assets/sw.js', 'desktop/renderer/sw.js']
+  .map(file => fs.readFileSync(file, 'utf8'));
+assert.ok(swCopies.every(source => source === swCopies[0]),
+  'All platforms must use the same service worker.');
+assert.match(swCopies[0], /atomix-static-v9/,
+  'The service-worker cache must be versioned to invalidate stale application code.');
+assert.match(swCopies[0], /appCode=request\.mode==='navigate'/,
+  'HTML and JavaScript must be network-first while online, with cached offline fallback.');
+
 
 const cr = C.oxidationStates('CrO5', 0);
 assert.equal(cr.ox.Cr, 6);
