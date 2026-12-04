@@ -50,3 +50,4 @@ assert.equal(cr.ox.Cr, 6);
 assert.equal(cr.ox.O, undefined, 'CrO5 must not report a fictitious average oxygen oxidation state');
 assert.deepEqual(cr.siteStates.O.map(x => [x.count, x.value]), [[1, -2], [4, -1]]);
 assert.equal(C.parseFormula('SO4²⁻').charge, -2, 'superscript ionic charge must parse');
+assert.equal(C.parseFormula('SO4^-2').charge, -2, 'internal charged-ion keys must parse for 3-D display');
