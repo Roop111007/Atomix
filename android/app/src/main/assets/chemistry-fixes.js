@@ -112,7 +112,7 @@
     if(typeof originalShowModel==='function'&&!originalShowModel.__atomixIonBadge){
       const chargedShowModel=function(value){
         const result=originalShowModel.apply(this,arguments);
-        const match=String(value||'').match(/^(.*)\\^([+-])(\\d*)$/);
+        const match=String(value||'').match(/^(.*)\^([+-])(\d*)$/);
         if(match){
           const overlay=document.getElementById('ionicOverlay');
           if(overlay){
