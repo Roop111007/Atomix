@@ -153,13 +153,13 @@
     if(formula){
       formula.addEventListener('input',function(){
         const v=formula.value.trim();
-        if(!v || !/^[A-Z]/.test(v) || /\\s/.test(v)){if(box)box.textContent='';return;}
+        if(!v || !/^[A-Z]/.test(v) || /\s/.test(v)){if(box)box.textContent='';return;}
         const result=validateFormula(v);
         if(box)box.textContent=result.valid?'':result.message;
       });
     }
     if(add&&formula)add.addEventListener('click',function(e){
-      const v=formula.value.trim(); if(!v || /\\s/.test(v))return;
+      const v=formula.value.trim(); if(!v || /\s/.test(v))return;
       const r=validateFormula(v);
       if(!r.valid){e.preventDefault();e.stopImmediatePropagation();const box=document.getElementById('cands');if(box)box.textContent=r.message;const toast=document.getElementById('toast');if(toast){toast.textContent=r.message;toast.classList.add('on');} }
     },true);
