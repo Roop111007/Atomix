@@ -13,6 +13,8 @@
   }
   function splitCharge(s) {
     s = normalise(s);
+    // Internal ion keys are stored as SO4^-2; accept them as well as SO4^2-.
+    s = s.replace(/\^([+-])(\d*)$/, (_, sign, magnitude) => '^' + (magnitude || '') + sign);
     let m = s.match(/^(.*?)(?:\^(\d*)([+-])|([+-])(\d*))$/);
     if (!m) return {formula:s, charge:null};
     const mag = +(m[2] || m[5] || 1);
@@ -105,6 +107,29 @@
   window.ATOMIXChemistry={parseFormula,validateFormula,oxidationStates};
   function fmtOx(v){return Number.isInteger(v)?(v>0?'+'+v:String(v)):(v>0?'+':'−')+String(Number(Math.abs(v).toFixed(3)));}
   function install(){
+    // Display an explicit charge badge when a standalone ion is opened in 3-D.
+    const originalShowModel=window.showModel;
+    if(typeof originalShowModel==='function'&&!originalShowModel.__atomixIonBadge){
+      const chargedShowModel=function(value){
+        const result=originalShowModel.apply(this,arguments);
+        const match=String(value||'').match(/^(.*)\\^([+-])(\\d*)$/);
+        if(match){
+          const overlay=document.getElementById('ionicOverlay');
+          if(overlay){
+            const magnitude=+(match[3]||1),sign=match[2]==='+'?'+':'−';
+            overlay.replaceChildren();
+            const badge=document.createElement('div');
+            badge.className='species'+(match[2]==='-'?' anion':'');
+            badge.textContent=match[1]+(magnitude===1?sign:magnitude+sign);
+            const caption=document.createElement('small');
+            caption.textContent='CHARGED ION · NET CHARGE '+(match[2]==='+'?'+':'−')+magnitude;
+            badge.appendChild(caption);overlay.appendChild(badge);overlay.style.display='flex';
+          }
+        }
+        return result;
+      };
+      chargedShowModel.__atomixIonBadge=true;window.showModel=chargedShowModel;
+    }
     const originalParseF=window.parseF;
     if(typeof originalParseF==='function'&&!originalParseF.__atomixChargeAware){
       const chargeAwareParseF=function(value){try{return originalParseF(parseFormula(value).formula)}catch(_){return originalParseF(value)}};
