@@ -147,7 +147,17 @@
       } catch(err) {out.textContent=err.message;}
     },true);
     // Prevent obvious impossible formulae from entering the structure generator.
-    const add=document.getElementById('bAdd'), formula=document.getElementById('fi');
+    const add=document.getElementById('bAdd'), formula=document.getElementById('fi'), box=document.getElementById('cands');
+    // Live, chemistry-aware feedback while a formula is being typed.
+    // Names are left to the compound search; formula-like input is validated locally.
+    if(formula){
+      formula.addEventListener('input',function(){
+        const v=formula.value.trim();
+        if(!v || !/^[A-Z]/.test(v)){if(box)box.textContent='';return;}
+        const result=validateFormula(v);
+        if(box)box.textContent=result.valid?'':result.message;
+      });
+    }
     if(add&&formula)add.addEventListener('click',function(e){
       const v=formula.value.trim(); if(!v)return;
       const r=validateFormula(v);
