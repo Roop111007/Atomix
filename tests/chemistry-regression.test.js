@@ -29,6 +29,9 @@ for (const file of appCopies) {
   assert.match(source, /\{f:'NO3',q:-1\}/, file + ': nitrate must be handled by the shared ion table');
 }
 console.log('ATOMIX shared-ion architecture checks passed.');
+
+const chemistryFixes = fs.readFileSync('chemistry-fixes.js', 'utf8');
+assert.match(chemistryFixes, /oxButton\\.click\\(\\)/, 'initial oxidation output must be recalculated after validator load');
 const appSources = appCopies.map(file => fs.readFileSync(file, 'utf8'));
 assert.ok(appSources.every(source => source === appSources[0]),
   'Web, Android, desktop and root app HTML must be byte-identical to prevent platform drift.');
@@ -52,7 +55,6 @@ for (const file of appCopies) {
   const source = fs.readFileSync(file, 'utf8');
   assert.match(source, /#tray:empty\{display:none!important\}/, file + ': empty tray must not reserve a blank row');
   assert.match(source, /body\.t-write #histFav\{display:none!important\}/, file + ': recent history strip must be removed from Write');
-  assert.match(source, /oxButton\.click\(\)/, file + ': initial oxidation output must be recalculated after validator load');
   assert.match(source, /x\.geometry!==aiAtomGeo/, file + ': reset must keep the shared molecule geometry alive');
   assert.match(source, /inkPointCount=0/, file + ': pen point counter must be bounded and constant-time');
   assert.doesNotMatch(source, /strokes\.reduce\(\(n,s\)=>n\+s\.length,0\)/, file + ': pointer handler must not rescan all strokes');
