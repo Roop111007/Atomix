@@ -36,7 +36,7 @@ const swCopies = ['sw.js', 'web/sw.js', 'android/app/src/main/assets/sw.js', 'de
   .map(file => fs.readFileSync(file, 'utf8'));
 assert.ok(swCopies.every(source => source === swCopies[0]),
   'All platforms must use the same service worker.');
-assert.match(swCopies[0], /atomix-static-v\\d+/, 'The service-worker cache must be versioned to invalidate stale application code.');
+assert.match(swCopies[0], /atomix-static-v\d+/, 'The service-worker cache must be versioned to invalidate stale application code.');
 assert.match(swCopies[0], /appCode=request\.mode==='navigate'/,
   'HTML and JavaScript must be network-first while online, with cached offline fallback.');
 
@@ -50,14 +50,17 @@ assert.equal(C.parseFormula('SO4^-2').charge, -2, 'internal charged-ion keys mus
 
 for (const file of appCopies) {
   const source = fs.readFileSync(file, 'utf8');
-  assert.match(source, /#tray:empty\\{display:none!important\\}/, file + ': empty tray must not reserve a blank row');
+  assert.match(source, /#tray:empty\{display:none!important\}/, file + ': empty tray must not reserve a blank row');
+  assert.match(source, /body\.t-write #histFav\{display:none!important\}/, file + ': recent history strip must be removed from Write');
+  assert.match(source, /oxButton\.click\(\)/, file + ': initial oxidation output must be recalculated after validator load');
+  assert.match(source, /x\.geometry!==aiAtomGeo/, file + ': reset must keep the shared molecule geometry alive');
   assert.match(source, /inkPointCount=0/, file + ': pen point counter must be bounded and constant-time');
-  assert.doesNotMatch(source, /strokes\\.reduce\\(\\(n,s\\)=>n\\+s\\.length,0\\)/, file + ': pointer handler must not rescan all strokes');
+  assert.doesNotMatch(source, /strokes\.reduce\(\(n,s\)=>n\+s\.length,0\)/, file + ': pointer handler must not rescan all strokes');
   assert.match(source, /representativeMoleculeCount/, file + ': Lab must render multiple representative molecules');
-  assert.match(source, /setSplitHeight\\(startH-dy\\)/, file + ': split handle must follow finger direction');
-  assert.match(source, /DirectionalLight\\(0xdde9ff,.58\\)/, file + ': Lab must use neutral cool studio lighting');
-  const inlineScripts = [...source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  assert.match(source, /setSplitHeight\(startH-dy\)/, file + ': split handle must follow finger direction');
+  assert.match(source, /DirectionalLight\(0xdde9ff,.58\)/, file + ': Lab must use neutral cool studio lighting');
+  const inlineScripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   for (const match of inlineScripts) {
-    if (!/\\bsrc\\s*=/i.test(match[1]) && match[2].trim()) new Function(match[2]);
+    if (!/\bsrc\s*=/i.test(match[1]) && match[2].trim()) new Function(match[2]);
   }
 }

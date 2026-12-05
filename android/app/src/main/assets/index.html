@@ -26,7 +26,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-selec
 #toast{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(10,16,30,.92);border:1px solid var(--bd);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5;max-width:90%;text-align:center}
 #toast.on{opacity:1}
 /* Give the 3D model its full screen height; keep the chemical tray in Lab. */
-body.t-model #tray,body.t-model #histFav{display:none!important}
+body.t-model #tray,body.t-model #histFav{display:none!important}body.t-write #histFav{display:none!important}
 body.t-model #panel{padding-top:10px}
 #tray{display:flex;gap:12px;overflow-x:auto;padding:12px 14px;background:var(--pn);border-top:1px solid var(--bd);min-height:56px;touch-action:pan-x;-webkit-overflow-scrolling:touch}
 #tray:empty{display:none!important}#tray:not(:empty){display:flex!important}
@@ -1109,10 +1109,10 @@ function updatePrecipitateCloud(){
 }
 const foamM=new THREE.Mesh(new THREE.CylinderGeometry(1.14,1.08,1,24),new THREE.MeshPhysicalMaterial({color:0xf6f9ff,roughness:.58,clearcoat:.16}));foamM.visible=false;beaker.add(foamM);
 const solidsG=new THREE.Group();beaker.add(solidsG);
-const aiAtomsG=new THREE.Group();beaker.add(aiAtomsG);let aiActors=[];
-function clearAIParticles(){while(aiAtomsG.children.length){const o=aiAtomsG.children[0];aiAtomsG.remove(o);o.traverse?.(x=>{if(x.geometry)x.geometry.dispose();if(x.isSprite&&x.material?.map)x.material.map.dispose();if(x.isSprite&&x.material)x.material.dispose()})}aiActors=[]}
+const aiAtomsG=new THREE.Group();beaker.add(aiAtomsG);let aiActors=[],aiAtomGeo=null;
+function clearAIParticles(){while(aiAtomsG.children.length){const o=aiAtomsG.children[0];aiAtomsG.remove(o);o.traverse?.(x=>{if(x.geometry&&x.geometry!==aiAtomGeo)x.geometry.dispose();if(x.isSprite&&x.material?.map)x.material.map.dispose();if(x.isSprite&&x.material)x.material.dispose()})}aiActors=[]}
 function makeAIParticleLabel(label){const c=document.createElement('canvas');c.width=256;c.height=72;const x=c.getContext('2d');x.fillStyle='rgba(8,18,35,.82)';x.fillRect(4,4,248,64);x.font='bold 30px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(label,128,36,236);const tex=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(.42,.12,1);sp.position.y=.18;sp.renderOrder=12;sp.visible=false;return sp}
-const aiAtomGeo=new THREE.SphereGeometry(.048,12,10);
+aiAtomGeo=new THREE.SphereGeometry(.048,12,10);
 function representativeMoleculeCount(item){
   const c=DB[item.id],amount=Math.max(0,Number(item.amt)||0);
   if(c&&c.st==='g')return Math.round(clamp(8+amount*4,8,16));
