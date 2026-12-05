@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "api"))
 from _chemcore import correct, is_plausible, parse_formula, plausibility  # noqa: E402
+from formula import _gemini_formula_suggestions, _validated_ai_results  # noqa: E402
 
 
 def top(*reads, n=1):
@@ -52,6 +53,27 @@ class FormulaAI(unittest.TestCase):
         self.assertFalse(is_plausible("C9H1"))
         self.assertIsNone(plausibility("C9H1"))
         self.assertNotIn("C9H1", top("C9H1", n=6))
+
+    def test_gemini_suggestions_are_locally_screened(self):
+        accepted = _validated_ai_results(
+            [{"formula": "H3PO4", "reason": "handwriting correction"}],
+            [{"text": "H3PN8"}],
+        )
+        self.assertEqual([item["formula"] for item in accepted], ["H3PO4"])
+        rejected = _validated_ai_results(
+            [{"formula": "C9H1", "reason": "model output"}],
+            [{"text": "C9H1"}],
+        )
+        self.assertEqual(rejected, [])
+
+    def test_formula_ai_reports_disabled_without_server_key(self):
+        previous = os.environ.pop("GEMINI_API_KEY", None)
+        try:
+            _, status, _ = _gemini_formula_suggestions([{"text": "H3PN8"}])
+            self.assertEqual(status, "disabled")
+        finally:
+            if previous is not None:
+                os.environ["GEMINI_API_KEY"] = previous
 
     def test_garbage_gives_nothing(self):
         self.assertEqual(correct([{"text": "XYZ"}], online=False)["results"], [])

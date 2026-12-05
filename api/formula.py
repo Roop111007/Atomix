@@ -1,10 +1,9 @@
-"""POST /api/formula  - chemistry-aware correction of handwritten / OCR formulas.
+"""POST /api/formula — chemistry-aware correction of handwritten/OCR formulas.
 
-Body : {"candidates":[{"text":"H3PN8","source":"mlkit","rank":0}, ...]}
-Reply: {"ok":true,"online":true,"results":[{"formula":"H3PO4","name":"Phosphoric acid",
-         "confidence":0.62,"verified":true,"reason":"..."}], "readings":[...]}
-
-Runs as a Vercel Python serverless function. Free: no AI key, only public PubChem look-ups.
+The deterministic local parser and chemistry checks always run. If GEMINI_API_KEY
+is configured, Gemini supplies a second opinion; model suggestions are validated
+locally and are never marked PubChem-verified. No key is sent to the client.
+PubChem verification is separate and may be used for local-corrector results.
 """
 import json
 import os
@@ -63,7 +62,7 @@ def _gemini_formula_suggestions(candidates):
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=7.0) as response:
+        with urllib.request.urlopen(request, timeout=5.0) as response:
             data = json.loads(response.read().decode("utf-8", "replace"))
         response_text = "".join(
             part.get("text", "")
