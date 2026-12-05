@@ -53,3 +53,23 @@ The app must be opened from its deployed HTTPS website (not a `content://` or `f
 4. Rebuild the Android APK after changing `api-config.js` if you want the installed app to use the online endpoint. Never paste the API key into `index.html`, `api-config.js`, commit it to GitHub, or share it in a screenshot.
 
 Without a deployed endpoint and server key, the curated local reaction rules still work for supported pairs, but unrestricted product inference and AI-generated information are not available. Online source requests are made by the server-side function, not directly from the mobile browser. `content://` file previews cannot use the hosted same-origin API.
+
+
+## Handwriting chemistry AI and platform configuration
+
+The handwriting formula endpoint uses the local formula parser, common-chemistry
+plausibility checks and a Gemini second opinion. Gemini is server-side only:
+set `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.8-flash` in the Vercel project
+environment and redeploy. The app never embeds the secret. When the key is
+absent or Gemini is unavailable, the deterministic local corrector remains
+available and the interface identifies that state rather than claiming that
+Gemini checked the formula.
+
+AI output is not treated as chemical proof. Each suggested formula is parsed
+and screened locally, compared with the observed handwriting, and shown as a
+tap-to-confirm suggestion. Model-generated suggestions are not represented as
+PubChem-verified records.
+
+The Electron renderer uses `desktop/renderer/api-config.js` to reach the same
+HTTPS API as the Android WebView. The browser/PWA continues to use same-origin
+API routes.

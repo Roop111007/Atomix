@@ -18,6 +18,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -I tests/test_formula_ai.py
+      - run: python3 polish_graphics.py
+      - run: python3 -m py_compile api/formula.py api/_chemcore.py
       - run: node tests/chemistry-regression.test.js
       - name: Check chemistry fixes are loaded in all app builds
         run: |
@@ -25,4 +27,4 @@ jobs:
           grep -q 'chemistry-fixes.js' web/index.html
           grep -q 'chemistry-fixes.js' android/app/src/main/assets/index.html
           grep -q 'chemistry-fixes.js' desktop/renderer/index.html
-          for d in . web android/app/src/main/assets desktop/renderer; do cmp ink-reader.js $d/ink-reader.js; grep -q 'ink-reader.js' $d/index.html; done
+          for d in . web android/app/src/main/assets desktop/renderer; do cmp ink-reader.js $d/ink-reader.js; cmp chemistry-fixes.js $d/chemistry-fixes.js; grep -q 'ink-reader.js' $d/index.html; done

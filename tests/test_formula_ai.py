@@ -48,6 +48,11 @@ class FormulaAI(unittest.TestCase):
         for f in ["H3PO4", "Fe3O4", "H2O2", "S8", "Na2S2O3", "C6H12O6", "NH4NO3", "K4Fe(CN)6"]:
             self.assertTrue(is_plausible(f), f)
 
+    def test_invalid_carbon_formula_is_not_returned_as_valid(self):
+        self.assertFalse(is_plausible("C9H1"))
+        self.assertIsNone(plausibility("C9H1"))
+        self.assertNotIn("C9H1", top("C9H1", n=6))
+
     def test_garbage_gives_nothing(self):
         self.assertEqual(correct([{"text": "XYZ"}], online=False)["results"], [])
 
