@@ -1153,6 +1153,7 @@ function renderLab(){
   if(!S.sel.size)A.innerHTML='<div class="mini">Tap chemicals in the tray above to select them (or long-press), then press Mix / React. Select one chemical + stove for heating reactions.</div>';
   [...S.sel].forEach(f=>{const c=DB[f],r=document.createElement('div');r.className='amt';
     r.innerHTML=`<i class="dot" style="background:${c.col}"></i><span class="nm">${fmt(f)} <span class="mini">${c.n}</span></span><button>−</button><span class="v">${S.amt[f]} ${unit(c)}</span><button>+</button>`;
+    if(c.st==='g'){const litres=Number(S.amt[f])||0,kelvin=300.15,particles=litres>0?litres*101325/(8.314462618*kelvin)*6.02214076e23:0;const count=document.createElement('div');count.className='mini';count.style.cssText='flex-basis:100%;margin-left:20px';count.textContent=litres>0?'Approx. '+particles.toExponential(3)+' molecules (ideal gas, 27 °C, 1 atm) · 3D particles are illustrative':'0 molecules at zero gas volume';r.appendChild(count)}
     const b=r.querySelectorAll('button');b[0].onclick=()=>{S.amt[f]=Math.max(stepOf(c),+(S.amt[f]-stepOf(c)).toFixed(1));renderLab()};b[1].onclick=()=>{S.amt[f]=Math.min(c.st==='s'?50:100,+(S.amt[f]+stepOf(c)).toFixed(1));renderLab()};A.appendChild(r)});
   $('#bStove').className=S.lit?'hot':'';$('#bStove').textContent=S.lit?'🔥 Stove ON':'🔥 Stove';$('#bSnd').textContent=S.mute?'🔇':'🔊';
 }
