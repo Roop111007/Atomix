@@ -31,7 +31,7 @@ for (const file of appCopies) {
 console.log('ATOMIX shared-ion architecture checks passed.');
 
 const chemistryFixes = fs.readFileSync('chemistry-fixes.js', 'utf8');
-assert.match(chemistryFixes, /oxButton\\.click\\(\\)/, 'initial oxidation output must be recalculated after validator load');
+assert.match(chemistryFixes, /oxButton\.click\(\)/, 'initial oxidation output must be recalculated after validator load');
 const appSources = appCopies.map(file => fs.readFileSync(file, 'utf8'));
 assert.ok(appSources.every(source => source === appSources[0]),
   'Web, Android, desktop and root app HTML must be byte-identical to prevent platform drift.');
