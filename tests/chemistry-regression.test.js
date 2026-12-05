@@ -39,7 +39,7 @@ const swCopies = ['sw.js', 'web/sw.js', 'android/app/src/main/assets/sw.js', 'de
   .map(file => fs.readFileSync(file, 'utf8'));
 assert.ok(swCopies.every(source => source === swCopies[0]),
   'All platforms must use the same service worker.');
-assert.match(swCopies[0], /atomix-static-v9/,
+assert.match(swCopies[0], /atomix-static-v10/,
   'The service-worker cache must be versioned to invalidate stale application code.');
 assert.match(swCopies[0], /appCode=request\.mode==='navigate'/,
   'HTML and JavaScript must be network-first while online, with cached offline fallback.');
