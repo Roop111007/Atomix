@@ -155,6 +155,18 @@
         out.innerHTML = '<span style="color:#f87171">' + err.message + '</span>';
       }
     }, true);
+    // The inline application calculates once before this add-on loads. Re-run
+    // that initial calculation after this validation listener is installed.
+    if (oxButton) oxButton.click();
+
+    const oxInput = document.getElementById('oxInput');
+    if (oxInput) oxInput.addEventListener('input', function () {
+      const out = document.getElementById('oxOut'), value = oxInput.value.trim();
+      if (!value) { out.textContent = 'Enter a chemical formula.'; return; }
+      const result = validateFormula(value);
+      if (!result.valid) { out.style.color = '#f87171'; out.textContent = 'Invalid formula: ' + result.message; }
+      else { out.style.color = ''; }
+    });
 
     // Prevent obvious impossible formulae
     const add = document.getElementById('bAdd'), formula = document.getElementById('fi'), box = document.getElementById('cands');
@@ -177,28 +189,10 @@
       }
     }, true);
 
-    // Stronger pen throttling to stop crashes
+    // Let the drawing handler receive every stylus sample. The main handler
+    // enforces a constant-time point cap without swallowing pointer events.
     const ink = document.getElementById('ink');
-    if (ink) {
-      ink.style.touchAction = 'none';
-      let last = 0, penMoves = 0;
-      ink.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'pen') return;
-        const now = performance.now();
-        if (now - last < 16) {           // \~60 fps max
-          e.stopImmediatePropagation();
-          return;
-        }
-        last = now;
-        penMoves++;
-        if (penMoves > 12000) {
-          e.stopImmediatePropagation();
-          return;
-        }
-      }, true);
-      ink.addEventListener('pointerup', () => { penMoves = 0; last = 0; }, true);
-      ink.addEventListener('pointercancel', () => { penMoves = 0; last = 0; }, true);
-    }
+    if (ink) ink.style.touchAction = 'none';
 
     // Reduce yellow / gold accents
     const style = document.createElement('style');

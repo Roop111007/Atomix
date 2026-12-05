@@ -1,3 +1,10 @@
+> **ARCHIVED SNAPSHOT — DO NOT BUILD OR DEPLOY FROM THIS FOLDER.**
+>
+> This directory is a pre-refactor backup retained for reference. It is not
+> used by GitHub Actions or the production deployment. Current sources live at
+> the repository root (`index.html`, `api/`, `web/`, `android/`, and
+> `desktop/`). The files in this snapshot are intentionally not synchronized.
+
 # ATOMIX — 3D Chemistry Lab
 
 Cross-platform project for ATOMIX 3D Chemistry Lab. The shared HTML renderer is included for web, Android WebView and Electron desktop builds. The web edition can be hosted online; the Rxn AI endpoint is included as a Vercel serverless function.

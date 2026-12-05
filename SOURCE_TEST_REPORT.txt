@@ -47,3 +47,29 @@ NOT COMPLETED / REQUIRES USER HOSTING OR DEVICE ACCESS
 - No APK was built or device-tested in this workspace.
 - The beaker visuals remain educational, qualitative simulations, not
   atomically accurate molecular dynamics or CFD.
+
+
+2026-12-06 — audited follow-up corrections
+-----------------------------------------
+- The previous cache bump to v11 was not accompanied by a matching regression
+  expectation. The check now accepts numbered cache versions, and active copies
+  are synchronized to v12.
+- Pen pointer movement now increments a constant-time point counter rather than
+  rescanning all strokes for every stylus event. Android uses the native ML Kit
+  recognition result without launching a second Tesseract.js worker/canvas pass.
+- Neutral C/H/halogen formula plausibility includes the degree-of-unsaturation
+  check. Invalid raw OCR formulas are not presented as valid results.
+- The oxidation-state add-on recalculates the initial tool result once its
+  validator has attached. C9H1 is explicitly covered by both JavaScript and
+  Python regression tests.
+- The formula API optionally requests a Gemini second opinion using the server
+  GEMINI_API_KEY. All model suggestions are re-parsed, checked for chemical
+  plausibility and constrained by distance from actual OCR readings.
+- Lab renders several explicitly representative (not-to-scale) molecule groups
+  for a selected sample, and shows the separate ideal-gas particle estimate.
+- The Lab lighting/exposure is cooler and darker; the empty Write tray row is
+  hidden; the split handle uses the real usable viewport bounds and tracks the
+  finger direction.
+- The Android APK and hardware stylus still require installation and
+  device-level verification. Live Gemini behaviour requires a configured
+  Vercel secret; repository code cannot verify that secret's presence.

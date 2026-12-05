@@ -252,6 +252,17 @@ def plausible(counts, charge=0, strict=False):
             return False
         if n > 60:
             return False
+    # Neutral closed-shell hydrocarbons and halogenated derivatives require
+    # a non-negative integer degree of unsaturation (DBE). Without this
+    # structural check, the broad carbon oxidation-state range accepts C9H1.
+    organic_elements = {"C", "H", "F", "Cl", "Br", "I"}
+    if float(charge) == 0.0 and "C" in counts and set(counts).issubset(organic_elements):
+        carbon = counts.get("C", 0)
+        hydrogen = counts.get("H", 0)
+        halogens = sum(counts.get(el, 0) for el in ("F", "Cl", "Br", "I"))
+        dbe = (2 * carbon + 2 - hydrogen - halogens) / 2
+        if dbe < 0 or abs(dbe - round(dbe)) > 1e-8:
+            return False
     reach = {0.0}
     for el, n in counts.items():
         c = _contribs(el, n, strict)
@@ -371,9 +382,9 @@ def rank(candidates, limit=6):
         # (c) the raw reading itself, penalised when it cannot exist
         if raw not in LEX and parse_formula(raw):
             lvl = plausibility(raw)
-            if lvl is None:
-                put(raw, 1.4, None, "implausible", src, rd, [], 0.0)
-            else:
+            # Do not surface a chemically impossible raw OCR string as an
+            # accepted candidate. Plausible near-neighbours are ranked above.
+            if lvl is not None:
                 put(raw, 0.35 * lvl, None, "as-read", src, rd, [], 0.0)
 
     # agreement between independent readers is strong evidence

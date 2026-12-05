@@ -26,16 +26,16 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-selec
 #toast{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(10,16,30,.92);border:1px solid var(--bd);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5;max-width:90%;text-align:center}
 #toast.on{opacity:1}
 /* Give the 3D model its full screen height; keep the chemical tray in Lab. */
-body.t-model #tray,body.t-model #histFav{display:none!important}
+body.t-model #tray,body.t-model #histFav{display:none!important}body.t-write #histFav{display:none!important}
 body.t-model #panel{padding-top:10px}
 #tray{display:flex;gap:12px;overflow-x:auto;padding:12px 14px;background:var(--pn);border-top:1px solid var(--bd);min-height:56px;touch-action:pan-x;-webkit-overflow-scrolling:touch}
-#tray:empty::before{content:none!important}.t-write #tray:empty{display:none!important}
+#tray:empty{display:none!important}#tray:not(:empty){display:flex!important}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:20px;border:1px solid var(--bd);background:var(--pn2);color:var(--fg);font:inherit;font-weight:600}
 .chip.sel{background:var(--ac);border-color:var(--ac)}.chip.cur{outline:2px solid var(--ok)}
 .dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.4);display:inline-block}
 #panel{background:var(--pn);overflow-y:auto;max-height:42vh;padding:14px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .t-write #panel{max-height:24vh;overflow-y:auto}
-.t-write #stage{min-height:390px;flex:1 1 auto}.t-write #panel{max-height:28vh}
+.t-write #stage{min-height:0;flex:1 1 auto}.t-write #panel{max-height:28vh}
 .t-write #ink{touch-action:none}
 #ink{cursor:crosshair}
 .t-notes #stage,.t-notes #tray{display:none}.t-notes #panel{flex:1;max-height:none}
@@ -762,17 +762,17 @@ function renderTray(){
     T.appendChild(b)})}
 function toggleSel(f){if(S.sel.has(f))S.sel.delete(f);else S.sel.add(f);renderTray();if(S.tab==='lab')renderLab();else toast((S.sel.has(f)?'Selected ':'Deselected ')+f+' · open 🧪 Lab to mix')}
 /* ============ INK + HANDWRITING ============ */
-const ink=$('#ink'),ic=ink.getContext('2d');let strokes=[],cur=null,idleT,dpr=Math.min(devicePixelRatio||1,2),mainRecognizeSeq=0;
+const ink=$('#ink'),ic=ink.getContext('2d');let strokes=[],cur=null,idleT,dpr=Math.min(devicePixelRatio||1,2),mainRecognizeSeq=0,inkPointCount=0;
 function inkSize(){const r=$('#stage').getBoundingClientRect();if(r.width<2)return;ink.width=r.width*dpr;ink.height=r.height*dpr;redraw()}
 function style(){ic.setTransform(dpr,0,0,dpr,0,0);ic.lineCap='round';ic.lineJoin='round';ic.lineWidth=5;ic.strokeStyle='#eaf2ff';ic.shadowColor='rgba(120,170,255,.6)';ic.shadowBlur=6}
 function redraw(){ic.setTransform(1,0,0,1,0,0);ic.clearRect(0,0,ink.width,ink.height);style();strokes.forEach(s=>{ic.beginPath();s.forEach((p,i)=>i?ic.lineTo(p.x,p.y):ic.moveTo(p.x,p.y));if(s.length===1)ic.lineTo(s[0].x+.1,s[0].y);ic.stroke()})}
-function clearInk(){mainRecognizeSeq++;strokes=[];cur=null;clearTimeout(idleT);redraw();document.body.classList.toggle('empty',S.tab==='write'&&!S.bench.length)}
+function clearInk(){mainRecognizeSeq++;strokes=[];inkPointCount=0;cur=null;clearTimeout(idleT);redraw();document.body.classList.toggle('empty',S.tab==='write'&&!S.bench.length)}
 function ipt(e){const r=ink.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-ink.addEventListener('pointerdown',e=>{e.preventDefault();mainRecognizeSeq++;try{ink.setPointerCapture(e.pointerId)}catch(_){/* Pointer capture can fail during Android WebView focus changes. */}clearTimeout(idleT);cur=[ipt(e)];strokes.push(cur);document.body.classList.remove('empty');style();ic.beginPath();ic.moveTo(cur[0].x,cur[0].y)});
-ink.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of(evs.length?evs:[e])){const p=ipt(ev);const l=cur[cur.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)<1.5)continue;if(cur.length>=4000||strokes.reduce((n,s)=>n+s.length,0)>=12000)continue;cur.push(p);ic.lineTo(p.x,p.y);ic.stroke();ic.beginPath();ic.moveTo(p.x,p.y)}});
+ink.addEventListener('pointerdown',e=>{e.preventDefault();mainRecognizeSeq++;try{ink.setPointerCapture(e.pointerId)}catch(_){/* Pointer capture can fail during Android WebView focus changes. */}clearTimeout(idleT);cur=[ipt(e)];strokes.push(cur);inkPointCount++;document.body.classList.remove('empty');style();ic.beginPath();ic.moveTo(cur[0].x,cur[0].y)});
+ink.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of(evs.length?evs:[e])){const p=ipt(ev);const l=cur[cur.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)<1.5)continue;if(cur.length>=2500||inkPointCount>=6000)continue;cur.push(p);inkPointCount++;ic.lineTo(p.x,p.y);ic.stroke();ic.beginPath();ic.moveTo(p.x,p.y)}});
 const endInk=e=>{if(!cur)return;if(cur.length===1){ic.beginPath();ic.arc(cur[0].x,cur[0].y,2.5,0,7);ic.fillStyle='#eaf2ff';ic.fill()}cur=null;clearTimeout(idleT);idleT=setTimeout(recognize,750)};
 ink.addEventListener('pointerup',endInk);ink.addEventListener('pointercancel',endInk);
-$('#bUndo').onclick=()=>{strokes.pop();redraw();clearTimeout(idleT);if(strokes.length)idleT=setTimeout(recognize,300);else{$('#cands').innerHTML='';$('#fi').value='';go('write')}};
+$('#bUndo').onclick=()=>{const removed=strokes.pop();inkPointCount=Math.max(0,inkPointCount-(removed?removed.length:0));redraw();clearTimeout(idleT);if(strokes.length)idleT=setTimeout(recognize,300);else{$('#cands').innerHTML='';$('#fi').value='';go('write')}};
 $('#bClr').onclick=()=>{clearInk();$('#cands').innerHTML='';$('#fi').value=''};
 /* --- recogniser: stroke clusters -> glyph template match -> snap to chemical list --- */
 const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789()';
@@ -1006,11 +1006,11 @@ const mat=(col,o)=>matC[col]||(matC[col]=new THREE.MeshPhysicalMaterial(Object.a
   reflectivity:.72,bumpMap:atomMicroSurface,bumpScale:.007
 },o||{})));
 function lights(sc){
-  const hemi=new THREE.HemisphereLight(0xeaf3ff,0x172033,.48);sc.add(hemi);
-  const key=new THREE.DirectionalLight(0xeaf3ff,.82);key.position.set(-4,6,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.5;key.shadow.camera.far=28;key.shadow.bias=-.00018;sc.add(key);
-  const fill=new THREE.DirectionalLight(0x8bbdff,.38);fill.position.set(5,2,4);sc.add(fill);
-  const rim=new THREE.DirectionalLight(0x9aaeff,.52);rim.position.set(1,3,-6);sc.add(rim);
-  const bounce=new THREE.DirectionalLight(0xc9dfff,.08);bounce.position.set(-3,-2,4);sc.add(bounce);
+  const hemi=new THREE.HemisphereLight(0xdde9ff,0x080f1c,.34);sc.add(hemi);
+  const key=new THREE.DirectionalLight(0xdde9ff,.58);key.position.set(-4,6,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.5;key.shadow.camera.far=28;key.shadow.bias=-.00018;sc.add(key);
+  const fill=new THREE.DirectionalLight(0x82b5ff,.22);fill.position.set(5,2,4);sc.add(fill);
+  const rim=new THREE.DirectionalLight(0x849bc8,.22);rim.position.set(1,3,-6);sc.add(rim);
+  const bounce=new THREE.DirectionalLight(0xaac0df,.035);bounce.position.set(-3,-2,4);sc.add(bounce);
 }
 sceneM.background=new THREE.Color(0x0b1220);sceneL.background=new THREE.Color(0x0b1220);sceneL.fog=new THREE.Fog(0x0b1220,17,38);
 lights(sceneM);lights(sceneL);
@@ -1063,8 +1063,8 @@ function renderModelPanel(geometry=null){
 /* --- lab scene --- */
 const lab=new THREE.Group();sceneL.add(lab);
 const M=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.32,metalness:.1,clearcoat:.38,clearcoatRoughness:.2},o||{})));m.castShadow=true;m.receiveShadow=true;return m};
-const labFloor=M(new THREE.PlaneGeometry(60,60),0x101827,{roughness:.94,metalness:0});labFloor.rotation.x=-Math.PI/2;labFloor.position.y=-.17;labFloor.receiveShadow=true;lab.add(labFloor);
-const table=M(new THREE.CylinderGeometry(4.2,4.2,.15,64),0x1f2b45);table.position.y=-.075;lab.add(table);
+const labFloor=M(new THREE.PlaneGeometry(60,60),0x080f1d,{roughness:.94,metalness:0});labFloor.rotation.x=-Math.PI/2;labFloor.position.y=-.17;labFloor.receiveShadow=true;lab.add(labFloor);
+const table=M(new THREE.CylinderGeometry(4.2,4.2,.15,64),0x17253b);table.position.y=-.075;lab.add(table);
 const stove=new THREE.Group();lab.add(stove);
 const sb=M(new THREE.CylinderGeometry(1.2,1.4,.35,32),0x3b4458);sb.position.y=.17;stove.add(sb);
 const sp=M(new THREE.CylinderGeometry(.2,.2,.9,16),0x8b95a8);sp.position.y.valueOf;sp.position.y=.7;stove.add(sp);
@@ -1109,17 +1109,45 @@ function updatePrecipitateCloud(){
 }
 const foamM=new THREE.Mesh(new THREE.CylinderGeometry(1.14,1.08,1,24),new THREE.MeshPhysicalMaterial({color:0xf6f9ff,roughness:.58,clearcoat:.16}));foamM.visible=false;beaker.add(foamM);
 const solidsG=new THREE.Group();beaker.add(solidsG);
-const aiAtomsG=new THREE.Group();beaker.add(aiAtomsG);let aiActors=[];
-function clearAIParticles(){while(aiAtomsG.children.length){const o=aiAtomsG.children[0];aiAtomsG.remove(o);o.traverse?.(x=>{if(x.geometry)x.geometry.dispose();if(x.isSprite&&x.material?.map)x.material.map.dispose();if(x.isSprite&&x.material)x.material.dispose()})}aiActors=[]}
+const aiAtomsG=new THREE.Group();beaker.add(aiAtomsG);let aiActors=[],aiAtomGeo=null;
+function clearAIParticles(){while(aiAtomsG.children.length){const o=aiAtomsG.children[0];aiAtomsG.remove(o);o.traverse?.(x=>{if(x.geometry&&x.geometry!==aiAtomGeo)x.geometry.dispose();if(x.isSprite&&x.material?.map)x.material.map.dispose();if(x.isSprite&&x.material)x.material.dispose()})}aiActors=[]}
 function makeAIParticleLabel(label){const c=document.createElement('canvas');c.width=256;c.height=72;const x=c.getContext('2d');x.fillStyle='rgba(8,18,35,.82)';x.fillRect(4,4,248,64);x.font='bold 30px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(label,128,36,236);const tex=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(.42,.12,1);sp.position.y=.18;sp.renderOrder=12;sp.visible=false;return sp}
-function makeAIParticles(items){clearAIParticles();(items||[]).slice(0,4).forEach((item,i)=>{const f=item.id,cp=parseF(f)||{},els=Object.keys(cp),g=new THREE.Group();let idx=0;for(const e of els){for(let n=0;n<Math.min(cp[e],3)&&idx<7;n++,idx++){const ang=idx*2.399,rad=idx===0?0:.065+idx*.008,m=new THREE.Mesh(new THREE.SphereGeometry(.048,16,12),mat(EL[e]?.[1]||'#aab6c8'));m.position.set(Math.cos(ang)*rad,Math.sin(ang)*rad,.03*(idx%2));g.add(m)}}if(!idx){const m=new THREE.Mesh(new THREE.SphereGeometry(.06,16,12),mat('#b7c6dc'));g.add(m)}g.add(makeAIParticleLabel(f));const startX=items.length===1?0:(i%2===0?-.28:.28),startZ=(i-Math.floor(items.length/2))*.05;g.position.set(startX,.28+i*.04,startZ);aiAtomsG.add(g);aiActors.push({g,startX,startZ,index:i,formula:f})})}
+aiAtomGeo=new THREE.SphereGeometry(.048,12,10);
+function representativeMoleculeCount(item){
+  const c=DB[item.id],amount=Math.max(0,Number(item.amt)||0);
+  if(c&&c.st==='g')return Math.round(clamp(8+amount*4,8,16));
+  if(c&&(c.st==='l'||c.st==='aq'))return Math.round(clamp(6+amount/10,6,12));
+  return Math.round(clamp(4+amount/5,4,10));
+}
+function makeAIParticles(items){
+  clearAIParticles();
+  (items||[]).slice(0,4).forEach((item,itemIndex)=>{
+    const f=item.id,cp=parseF(f)||{},els=Object.keys(cp),count=representativeMoleculeCount(item);
+    for(let rep=0;rep<count;rep++){
+      const g=new THREE.Group();let idx=0;
+      for(const e of els){
+        for(let n=0;n<Math.min(cp[e],3)&&idx<7;n++,idx++){
+          const ang=idx*2.399,rad=idx===0?0:.065+idx*.008;
+          const m=new THREE.Mesh(aiAtomGeo,mat(EL[e]?.[1]||'#aab6c8'));
+          m.position.set(Math.cos(ang)*rad,Math.sin(ang)*rad,.03*(idx%2));g.add(m);
+        }
+      }
+      if(!idx){const m=new THREE.Mesh(aiAtomGeo,mat('#b7c6dc'));g.add(m)}
+      if(rep===0)g.add(makeAIParticleLabel(f));
+      const angle=rep*2.399963229728653,radius=.08+Math.sqrt((rep+.5)/count)*.48;
+      const startX=Math.cos(angle)*radius,startZ=Math.sin(angle)*radius,startY=.22+(rep%4)*.07;
+      g.position.set(startX,startY,startZ);aiAtomsG.add(g);
+      aiActors.push({g,startX,startZ,startY,index:aiActors.length,formula:f,itemIndex,rep});
+    }
+  });
+}
 function aiParticleTick(){
   if(!aiActors.length||!['run','done'].includes(S.phase))return;
   const defaults=S.res?.type==='complex'?['dissociate','approach','form_complex','colour_change']:S.res?.type==='precip'||S.res?.ppt?['dissociate','exchange','approach','precipitate','settle']:S.res?.gas?['approach','exchange','evolve_gas','spread']:S.res?['approach','exchange','release_heat','spread']:['mix_only','spread'];
   const steps=S.aiSteps?.length?S.aiSteps.map(x=>({event:x.event,motion:x.motion,duration:x.duration})):defaults.map((event)=>({event,motion:({approach:'approach',exchange:'cross',form_complex:'orbit',precipitate:'sink',settle:'sink',evolve_gas:'rise',colour_change:'pulse',release_heat:'pulse',spread:'spread',dissociate:'spread',mix_only:'hold'}[event]||'hold'),duration:1.5}));
   const total=steps.reduce((a,x)=>a+x.duration,0)||1;let t=Math.min(S.t||0,total),st=steps[steps.length-1];for(const x of steps){if(t<=x.duration){st=x;break}t-=x.duration}const p=clamp(t/(st.duration||1),0,1),e=ease(p);
-  aiActors.forEach((a,i)=>{const sign=i%2===0?-1:1,orbit=(S.t||0)*2.1+i*2.2;let x=a.startX,y=.45+i*.06,z=a.startZ,scale=1;
-    switch(st.motion){case'approach':x=a.startX*(1-e);z=a.startZ*(1-e);break;case'cross':x=a.startX*(1-2*e);z=Math.sin(p*Math.PI)*.18;break;case'orbit':x=Math.cos(orbit)*(.16+i*.035);z=Math.sin(orbit)*(.16+i*.035);y=.58+Math.sin(orbit*1.4)*.06;break;case'sink':x=a.startX*(1-e);y=.38*(1-e)+.1;break;case'rise':x=a.startX*(1-e);y=.45+e*1.45;break;case'spread':x=a.startX*(1+e*.8);z=a.startZ+sign*e*.22;break;case'pulse':scale=1+Math.sin((S.t||0)*7)*.13;break;case'hold':default:x=a.startX*(1-e*.4);break}
+  aiActors.forEach((a,i)=>{const sign=i%2===0?-1:1,orbit=(S.t||0)*2.1+i*2.2;let x=a.startX,y=a.startY,z=a.startZ,scale=1;
+    switch(st.motion){case'approach':x=a.startX*(1-e);z=a.startZ*(1-e);break;case'cross':x=a.startX*(1-2*e);z=Math.sin(p*Math.PI)*.18;break;case'orbit':x=Math.cos(orbit)*(.16+i*.012);z=Math.sin(orbit)*(.16+i*.012);y=a.startY+Math.sin(orbit*1.4)*.06;break;case'sink':x=a.startX*(1-e);y=a.startY*(1-e)+.1;break;case'rise':x=a.startX*(1-e);y=a.startY+e*1.45;break;case'spread':x=a.startX*(1+e*.8);z=a.startZ+sign*e*.22;break;case'pulse':scale=1+Math.sin((S.t||0)*7)*.13;break;case'hold':default:x=a.startX*(1-e*.4);break}
     a.g.position.set(x,y,z);a.g.scale.setScalar(scale);a.g.visible=S.t<total+1||st.motion==='hold';
   });updateAICue();
 }
@@ -1153,7 +1181,7 @@ function renderLab(){
   if(!S.sel.size)A.innerHTML='<div class="mini">Tap chemicals in the tray above to select them (or long-press), then press Mix / React. Select one chemical + stove for heating reactions.</div>';
   [...S.sel].forEach(f=>{const c=DB[f],r=document.createElement('div');r.className='amt';
     r.innerHTML=`<i class="dot" style="background:${c.col}"></i><span class="nm">${fmt(f)} <span class="mini">${c.n}</span></span><button>−</button><span class="v">${S.amt[f]} ${unit(c)}</span><button>+</button>`;
-    if(c.st==='g'){const litres=Number(S.amt[f])||0,kelvin=300.15,particles=litres>0?litres*101325/(8.314462618*kelvin)*6.02214076e23:0;const count=document.createElement('div');count.className='mini';count.style.cssText='flex-basis:100%;margin-left:20px';count.textContent=litres>0?'Approx. '+particles.toExponential(3)+' molecules (ideal gas, 27 °C, 1 atm) · 3D particles are illustrative':'0 molecules at zero gas volume';r.appendChild(count)}
+    const count=document.createElement('div');count.className='mini';count.style.cssText='flex-basis:100%;margin-left:20px';if(c.st==='g'){const litres=Number(S.amt[f])||0,kelvin=300.15,particles=litres>0?litres*101325/(8.314462618*kelvin)*6.02214076e23:0;count.textContent=(litres>0?'Approx. '+particles.toExponential(3)+' actual gas molecules (ideal gas, 27 °C, 1 atm)':'0 molecules at zero gas volume')+' · showing '+representativeMoleculeCount({id:f,amt:S.amt[f]})+' representative 3D molecules, not to scale';}else{count.textContent='Showing '+representativeMoleculeCount({id:f,amt:S.amt[f]})+' representative 3D particles (not to scale).';}r.appendChild(count);
     const b=r.querySelectorAll('button');b[0].onclick=()=>{S.amt[f]=Math.max(stepOf(c),+(S.amt[f]-stepOf(c)).toFixed(1));renderLab()};b[1].onclick=()=>{S.amt[f]=Math.min(c.st==='s'?50:100,+(S.amt[f]+stepOf(c)).toFixed(1));renderLab()};A.appendChild(r)});
   $('#bStove').className=S.lit?'hot':'';$('#bStove').textContent=S.lit?'🔥 Stove ON':'🔥 Stove';$('#bSnd').textContent=S.mute?'🔇':'🔊';
 }
@@ -1275,7 +1303,7 @@ function simTick(dt){
 function addNote(t){const n=$('#notes');n.value+=(n.value?'\n\n':'')+'• '+t.replace(/<[^>]+>/g,'');save('chemlab.notes',n.value)}
 $('#notes').value=load('chemlab.notes');$('#notes').addEventListener('input',e=>save('chemlab.notes',e.target.value));$('#bNc').onclick=()=>{$('#notes').value='';save('chemlab.notes','')};
 /* ============ RENDER LOOP / INPUT ============ */
-function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true;gl.addEventListener('webglcontextlost',e=>{e.preventDefault();glOK=false;toast('3D graphics paused to protect device memory. Reopen the 3D tab.')},{once:true});}catch(e){glOK=false;toast('3D is not supported on this device')}}
+function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true;gl.addEventListener('webglcontextlost',e=>{e.preventDefault();glOK=false;toast('3D graphics paused to protect device memory. Reopen the 3D tab.')},{once:true});}catch(e){glOK=false;toast('3D is not supported on this device')}}
 function onResize(){const r=$('#stage').getBoundingClientRect();if(r.width<2||r.height<2)return;if(renderer){renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}if(remote3dViewer)remote3dViewer.resize();inkSize()}
 addEventListener('resize',onResize);if(window.ResizeObserver)new ResizeObserver(onResize).observe($('#stage'));
 const ptrs=new Map();let pinch0=0;
@@ -2026,11 +2054,12 @@ window.CL={S,DB,recognizeStrokes,aiReadInk,solvePH,matchDB,bestString,recognize,
   const saveMode=(t,m)=>{try{localStorage.setItem("chemlab.view."+t,m)}catch(e){}};
   let splitH=300;try{const s=parseInt(localStorage.getItem(HKEY)||"",10);if(s>60)splitH=s}catch(e){}
   function maxPanelHeight(){
-    const nav=document.getElementById("tabs"),navH=nav?nav.getBoundingClientRect().height:64;
+    const nav=document.getElementById("tabs"),navTop=nav?nav.getBoundingClientRect().top:window.innerHeight-64;
+    const safeTop=parseFloat(getComputedStyle(body).paddingTop)||0;
     const trayH=document.getElementById("tray")?.getBoundingClientRect().height||0;
     const hfH=document.getElementById("histFav")?.getBoundingClientRect().height||0;
-    const handleH=handle.getBoundingClientRect().height||42;
-    return Math.max(80,Math.floor(window.innerHeight-navH-trayH-hfH-handleH-2));
+    const handleH=handle.getBoundingClientRect().height||30;
+    return Math.max(MIN_PANEL,Math.floor(navTop-safeTop-trayH-hfH-handleH));
   }
   function setSplitHeight(h){
     h=clamp(h,MIN_PANEL,maxPanelHeight());splitH=h;
@@ -2038,7 +2067,7 @@ window.CL={S,DB,recognizeStrokes,aiReadInk,solvePH,matchDB,bestString,recognize,
     try{localStorage.setItem(HKEY,String(Math.round(h)))}catch(e){}
   }
   // View-mode buttons removed per design request — keep a thin resize handle only
-  handle.innerHTML='<div class="split-grip" title="Drag up = more structure · Drag down = more properties"></div>';
+  handle.innerHTML='<div class="split-grip" title="Drag up = more properties · Drag down = more structure"></div>';
   const btns=[]; // no labeled view buttons — drag to extremes instead
   function reflow(){requestAnimationFrame(()=>{try{onResize()}catch(e){}window.dispatchEvent(new Event("resize"))})}
   function applyMode(){
@@ -2067,7 +2096,7 @@ window.CL={S,DB,recognizeStrokes,aiReadInk,solvePH,matchDB,bestString,recognize,
     if(!dragging)return;const dy=e.clientY-startY;
     if(!moved&&Math.abs(dy)<6)return;
     if(!moved){moved=true;handle.__dragged=true;body.classList.add("resizing");const t=curTab();if(t in DEF){saveMode(t,"split");body.classList.remove("focus-structure","focus-properties")}}
-    setSplitHeight(startH+dy);
+    setSplitHeight(startH-dy);
   }
   function end(){
     window.removeEventListener("pointermove",onMove);window.removeEventListener("pointerup",end);window.removeEventListener("pointercancel",end);

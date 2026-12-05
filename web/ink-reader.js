@@ -10,7 +10,7 @@
   const WHITELIST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789()[]+-';
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const withTimeout = (p, ms, label) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(label + ' timed out')), ms))]);
-  let job = 0, noticeShown = false;
+  let job = 0, noticeShown = false, aiNoticeShown = false;
 
   /* ---------- where is the online service? ---------- */
   function apiUrl() {
@@ -134,11 +134,22 @@
       try {
         served = await askServer(url, reads);
         if (live() && served && served.results.length) show(served.results, null);
+        if (live() && served && !aiNoticeShown && served.aiStatus !== "ready") {
+          aiNoticeShown = true;
+          if (typeof toast === 'function') toast(served.aiStatus === "disabled"
+            ? "Server chemistry AI is not configured; local chemistry checks are active."
+            : "Server chemistry AI is unavailable; local chemistry checks are active.");
+        }
       } catch (e) { console.warn('ATOMIX online corrector:', e.message || e); }
     }
     // Second opinion from Tesseract OCR
     let ocr = [];
-    try { ocr = await tesseractReads(strokes); } catch (e) { console.warn('ATOMIX Tesseract:', e.message || e); }
+    const hasNativeInk = !!(window.ChemLabMLKit && typeof window.ChemLabMLKit.recognizeDigitalInk === 'function');
+    // Android already ran ML Kit Digital Ink; a second Tesseract.js worker and
+    // canvas pass inside the same WebView adds avoidable memory pressure.
+    if (!hasNativeInk) {
+      try { ocr = await tesseractReads(strokes); } catch (e) { console.warn('ATOMIX Tesseract:', e.message || e); }
+    }
     if (!live()) return;
     if (ocr.length) {
       const all = reads.concat(ocr.map((r, i) => ({ ...r, rank: i })));
