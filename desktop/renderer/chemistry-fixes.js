@@ -3,6 +3,47 @@
    structures are sent for review rather than fabricated. */
 (function () {
   'use strict';
+
+  /* ATOMIX low-memory handwriting fallback: build a compact glyph bank once. */
+  // The original reader generated 620 full-size glyph templates on the first
+  // failed native recognition. On low-memory Android WebViews this can trigger
+  // a renderer-process kill before any candidates are displayed. Keep the
+  // offline fallback, but reduce its template bank by 70% (3 fonts, regular).
+  if (typeof buildTpl === 'function' && typeof bmp === 'function' &&
+      typeof CH === 'string' && typeof loadUserTemplates === 'function') {
+    window.buildTpl = function () {
+      TPL = [];
+      const fonts = ['sans-serif', 'serif', 'monospace'];
+      const big = document.createElement('canvas');
+      big.width = big.height = 160;
+      const bx = big.getContext('2d', { willReadFrequently: true });
+      if (!bx) throw new Error('Handwriting canvas is unavailable');
+      for (const ch of CH) for (const font of fonts) {
+        bx.clearRect(0, 0, 160, 160);
+        bx.fillStyle = '#000';
+        bx.font = '400 90px ' + font;
+        bx.textBaseline = 'alphabetic';
+        bx.fillText(ch, 32, 106);
+        const pixels = bx.getImageData(0, 0, 160, 160).data;
+        let x0 = 160, y0 = 160, x1 = -1, y1 = -1;
+        for (let y = 0; y < 160; y++) for (let x = 0; x < 160; x++) {
+          if (pixels[(y * 160 + x) * 4 + 3] > 60) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        }
+        if (x1 < 0) continue;
+        const w = x1 - x0 + 1, h = y1 - y0 + 1, scale = 50 / Math.max(w, h);
+        const vector = bmp(ctx => ctx.drawImage(big, x0, y0, w, h,
+          32 - w * scale / 2, 32 - h * scale / 2, w * scale, h * scale));
+        TPL.push({ ch, v: vector, a: w / h });
+      }
+      loadUserTemplates();
+    };
+  }
+
   const SUB = {'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9',
     '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-'};
   function normalise(s) {
