@@ -73,3 +73,48 @@ NOT COMPLETED / REQUIRES USER HOSTING OR DEVICE ACCESS
 - The Android APK and hardware stylus still require installation and
   device-level verification. Live Gemini behaviour requires a configured
   Vercel secret; repository code cannot verify that secret's presence.
+
+2026-12-06 — source mismatch and runtime-stability repair
+--------------------------------------------------------
+- Traced the exact screenshot-only empty-bench message and warm yellow Lab
+  lighting to ATOMIX_TEMP/index.html. That folder was an older archived build;
+  the current root renderer did not contain those old UI/light definitions.
+- Replaced ATOMIX_TEMP with a complete compatibility mirror of the current
+  repository root (56 source files). This covers deployments/builds whose
+  configured project root still points at ATOMIX_TEMP. CI now checks the
+  mirrored renderer, service worker, formula API and platform HTML copies.
+- Changed Android handwriting recognition to call the native Google ML Kit
+  bridge before building the browser's large glyph-template set. The local
+  recognizer is now lazy and runs only when native recognition is unavailable
+  or returns no usable formula. This reduces first-use WebView memory pressure.
+- Updated handwriting script cache identifiers and the service-worker cache
+  to v13 so stale JS is not silently reused.
+- Gas quantities now distinguish actual ideal-gas molecule estimates from the
+  small number of representative 3-D particles used for visualization.
+- Regression coverage now checks the old yellow-light and empty-tray code is
+  absent, the 1 L gas calculation exists, native ML Kit is attempted first,
+  and the legacy project root cannot drift from the active app.
+
+VALIDATION AFTER THIS REPAIR
+----------------------------
+- GitHub Actions chemistry regression run 47619634466: SUCCESS. Node chemistry
+  regressions, Python formula-AI tests, renderer parity checks, inline script
+  parsing, and Python compile checks all passed.
+- GitHub Actions Android APK build 47619510534: SUCCESS. It built the APK from
+  the commit containing the native-first recognizer and synchronized Android
+  assets. The later commit changed only tests/documentation.
+- APK artifact: ATOMIX-debug-apk (23.6 MB), available from that Actions run.
+- The repository now contains 112 tracked files, including a 56-file
+  compatibility mirror under ATOMIX_TEMP.
+
+STILL REQUIRES EXTERNAL VERIFICATION
+------------------------------------
+- No one in this session installed the APK on the user's phone or physically
+  tested the stylus. The reduced first-use memory path is code-reviewed and
+  build-tested, not device-certified.
+- No Vercel deployment status or environment secrets are exposed through the
+  connected GitHub repository. The Android API base is configured as
+  https://atomix-kappa.vercel.app; the live endpoint must still be confirmed.
+- Gemini formula refinement requires GEMINI_API_KEY in the Vercel project's
+  server-side environment. The repository does not contain or reveal that
+  secret, so live Gemini responses were not tested.
