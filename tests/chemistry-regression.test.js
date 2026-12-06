@@ -87,7 +87,7 @@ assert.ok(recognizerSource.includes('const localFallback=()=>local||(local=recog
 assert.ok(appSources[0].includes('inkPointCount>=6000'), 'Pen input must have a hard point cap.');
 assert.ok(appSources[0].includes('maxPanelHeight()'), 'The split handle must calculate its usable full-screen travel range.');
 assert.ok(appSources[0].includes('chemistry-fixes.js?v=7'));
-assert.ok(appSources[0].includes('ink-reader.js?v=3'));
+assert.ok(appSources[0].includes('ink-reader.js?v=4'));
 const inkReader = fs.readFileSync('ink-reader.js', 'utf8');
 assert.ok(inkReader.includes('const nativeProducedFormula = (base?.list || []).some'),
   'Tesseract must remain available when Android ML Kit returns no usable formula.');
