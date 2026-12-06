@@ -18,6 +18,10 @@ import com.google.mlkit.vision.digitalink.recognition.WritingArea
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.google.mlkit.vision.label.ImageLabeling
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import com.google.mlkit.vision.objects.ObjectDetection
+import com.google.mlkit.vision.objects.defaults.ObjectDetectorOptions
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -140,4 +144,91 @@ class ChemLabMLKitBridge(
         val js = "window.ChemLabMLKitCallback && window.ChemLabMLKitCallback($idLiteral, $payloadLiteral);"
         webView.post { webView.evaluateJavascript(js, null) }
     }
+
+    /** Label visible content in an image using ML Kit's general image-labeling model. */
+    @JavascriptInterface
+    fun labelImage(requestId: String, payload: String) {
+        processImagePayload(requestId, payload, "Image labelling failed") { image, done ->
+            val labeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS)
+            labeler.process(image)
+                .addOnSuccessListener { labels ->
+                    val items = JSONArray()
+                    labels.forEach { label ->
+                        items.put(JSONObject()
+                            .put("text", label.text)
+                            .put("confidence", label.confidence)
+                            .put("index", label.index))
+                    }
+                    done(JSONObject().put("labels", items))
+                    labeler.close()
+                }
+                .addOnFailureListener { error ->
+                    done(JSONObject().put("error", error.message ?: "Image labelling failed"))
+                    labeler.close()
+                }
+        }
+    }
+
+    /** Detect multiple objects in a still image and return normalized bounding data. */
+    @JavascriptInterface
+    fun detectObjects(requestId: String, payload: String) {
+        processImagePayload(requestId, payload, "Object detection failed") { image, done ->
+            val options = ObjectDetectorOptions.Builder()
+                .setDetectorMode(ObjectDetectorOptions.SINGLE_IMAGE_MODE)
+                .enableMultipleObjects()
+                .enableClassification()
+                .build()
+            val detector = ObjectDetection.getClient(options)
+            detector.process(image)
+                .addOnSuccessListener { objects ->
+                    val items = JSONArray()
+                    objects.forEach { detected ->
+                        val bounds = detected.boundingBox
+                        val labels = JSONArray()
+                        detected.labels.forEach { label ->
+                            labels.put(JSONObject()
+                                .put("text", label.text)
+                                .put("confidence", label.confidence)
+                                .put("index", label.index))
+                        }
+                        items.put(JSONObject()
+                            .put("left", bounds.left)
+                            .put("top", bounds.top)
+                            .put("right", bounds.right)
+                            .put("bottom", bounds.bottom)
+                            .put("trackingId", detected.trackingId ?: JSONObject.NULL)
+                            .put("labels", labels))
+                    }
+                    done(JSONObject().put("objects", items))
+                    detector.close()
+                }
+                .addOnFailureListener { error ->
+                    done(JSONObject().put("error", error.message ?: "Object detection failed"))
+                    detector.close()
+                }
+        }
+    }
+
+    private fun processImagePayload(
+        requestId: String,
+        payload: String,
+        fallbackMessage: String,
+        process: (InputImage, (JSONObject) -> Unit) -> Unit
+    ) {
+        try {
+            val json = JSONObject(payload)
+            val encoded = json.getString("data")
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?: throw IllegalArgumentException("Could not decode the selected image")
+            val image = InputImage.fromBitmap(bitmap, 0)
+            process(image) { result ->
+                callback(requestId, result)
+                bitmap.recycle()
+            }
+        } catch (error: Exception) {
+            callback(requestId, JSONObject().put("error", error.message ?: fallbackMessage))
+        }
+    }
+
 }

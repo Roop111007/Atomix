@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <title>ATOMIX — 3D Chemistry Lab</title>
-<!-- ATOMIX_UI_REV 2026-12-03a | mobile stability + chemistry-aware ink -->
+<!-- ATOMIX_UI_REV 2026-12-06b | native-first handwriting + synchronized builds -->
 <style>
 :root{--bg:#0b1220;--pn:#131d33;--pn2:#1a2744;--fg:#e8eefc;--mut:#8da0c4;--ac:#4f8cff;--ok:#34d399;--warn:#fb923c;--bd:rgba(255,255,255,.1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -911,18 +911,23 @@ let nativeFormulaNoticeShown=false;
 async function recognizeBase(){
   if(!strokes.length)return;
   const seq=++mainRecognizeSeq;
-  const local=recognizeLocal();
+  // Android must use native ML Kit first. Building hundreds of browser glyph
+  // templates before every native request wastes WebView memory and can kill
+  // lower-memory phones on the first handwriting attempt.
+  let local=null;
+  const localFallback=()=>local||(local=recognizeLocal());
   const api=window.ChemLabMLKit;
-  if(!api||typeof api.recognizeDigitalInk!=='function'||typeof window.ChemLabMLKitCall!=='function'){
-    if(!nativeFormulaNoticeShown){nativeFormulaNoticeShown=true;toast('For Google ML Kit handwriting, open the installed ChemLab Android app. Local reader used here.')}
-    return local;
+  const hasNative=!!(api&&typeof api.recognizeDigitalInk==='function'&&typeof window.ChemLabMLKitCall==='function');
+  if(!hasNative){
+    if(!nativeFormulaNoticeShown){nativeFormulaNoticeShown=true;toast('Google ML Kit is available in the installed ATOMIX Android app. Using the local reader here.')}
+    return localFallback();
   }
   if(!nativeFormulaNoticeShown){nativeFormulaNoticeShown=true;toast('Reading formula with Google ML Kit…')}
   try{
     let stamp=0;
     const nativeStrokes=strokes.map(st=>st.map(p=>{stamp=Math.max(stamp+1,Number(p.t)||Date.now());return{x:p.x,y:p.y,t:stamp}}));
     const result=await window.ChemLabMLKitCall('recognizeDigitalInk',{width:Math.max(1,ink.clientWidth),height:Math.max(1,ink.clientHeight),strokes:nativeStrokes},60000);
-    if(seq!==mainRecognizeSeq||!strokes.length)return local;
+    if(seq!==mainRecognizeSeq||!strokes.length)return null;
     const nativeItems=[],seen=new Set();
     const candidates=Array.isArray(result?.candidates)?result.candidates:(result?.text?[{text:result.text}]:[]);
     for(const item of candidates){
@@ -935,21 +940,20 @@ async function recognizeBase(){
       }
       if(nativeItems.length>=8)break;
     }
-    if(!nativeItems.length)return local;
-    const merged=[...nativeItems,...(local?.list||[]).filter(x=>!seen.has(x.f))].slice(0,8);
+    if(!nativeItems.length)return localFallback();
     const box=$('#cands');box.innerHTML='';
-    merged.forEach(item=>{
+    nativeItems.forEach(item=>{
       const b=document.createElement('button');b.className='cand';
       b.innerHTML=fmt(item.f)+`<small>${item.sub||'Valid formula · review before adding'}</small>`;
-      b.onclick=()=>{mainRecognizeSeq++;if(!item.native&&local?.cs)learnHandwriting(local.cs,item.f);addChem(item.f)};
+      b.onclick=()=>{mainRecognizeSeq++;addChem(item.f)};
       box.appendChild(b);
     });
-    $('#fi').value=merged[0].f;
-    toast((merged[0].repaired?'Chemistry-aware suggestion: ':'Google ML Kit suggested ')+merged[0].f+' · check it, then tap Add');
-    return{raw:merged[0].f,list:merged,cs:local?.cs||[]};
+    $('#fi').value=nativeItems[0].f;
+    toast((nativeItems[0].repaired?'Chemistry-aware suggestion: ':'Google ML Kit suggested ')+nativeItems[0].f+' · check it, then tap Add');
+    return{raw:nativeItems[0].f,list:nativeItems,cs:[]};
   }catch(error){
     if(seq===mainRecognizeSeq)console.warn('Main formula ML Kit recognition unavailable; keeping local suggestions.',error);
-    return local;
+    return localFallback();
   }
 }
 // Pen pad entry point: on-device readers first (ML Kit / glyph matcher), then Tesseract OCR and the
@@ -2714,7 +2718,7 @@ setTimeout(addVoiceButton, 600);
 })();
 
 </script>
-<script src="./chemistry-fixes.js?v=6"></script>
-<script src="./ink-reader.js?v=2"></script>
+<script src="./chemistry-fixes.js?v=7"></script>
+<script src="./ink-reader.js?v=3"></script>
 <script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
 </body></html>

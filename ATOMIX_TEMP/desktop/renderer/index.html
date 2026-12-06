@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <title>ATOMIX — 3D Chemistry Lab</title>
-<!-- ATOMIX_UI_REV 2026-12-01e | reactants-first online Rxn -->
+<!-- ATOMIX_UI_REV 2026-12-06b | native-first handwriting + synchronized builds -->
 <style>
 :root{--bg:#0b1220;--pn:#131d33;--pn2:#1a2744;--fg:#e8eefc;--mut:#8da0c4;--ac:#4f8cff;--ok:#34d399;--warn:#fb923c;--bd:rgba(255,255,255,.1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -11,6 +11,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-selec
 #stage{position:relative;flex:1;min-height:260px;background:radial-gradient(ellipse at 50% 35%,#1b2c52,#0b1220 75%);overflow:hidden}
 .t-write #stage{background:#0e1830 repeating-linear-gradient(transparent 0 71px,rgba(120,160,255,.10) 71px 72px)}
 #gl,#ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#molRemote3d{position:absolute;inset:0;display:none;z-index:2;background:#0b1220;touch-action:pan-y}
 #ink{display:none;cursor:crosshair}
 .t-write #ink{display:block}.t-write #gl{display:none}
 #hint{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font:24px/1.5 "Bradley Hand","Segoe Print","Comic Sans MS",cursive;color:#7f97c9;pointer-events:none}
@@ -24,14 +25,17 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-selec
 .t-model #lbl{display:block}
 #toast{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(10,16,30,.92);border:1px solid var(--bd);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5;max-width:90%;text-align:center}
 #toast.on{opacity:1}
+/* Give the 3D model its full screen height; keep the chemical tray in Lab. */
+body.t-model #tray,body.t-model #histFav{display:none!important}body.t-write #histFav{display:none!important}
+body.t-model #panel{padding-top:10px}
 #tray{display:flex;gap:12px;overflow-x:auto;padding:12px 14px;background:var(--pn);border-top:1px solid var(--bd);min-height:56px;touch-action:pan-x;-webkit-overflow-scrolling:touch}
-#tray:empty::before{content:"Your bench is empty – write a formula above";color:var(--mut);font-size:13px;align-self:center}
+#tray:empty{display:none!important}#tray:not(:empty){display:flex!important}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:20px;border:1px solid var(--bd);background:var(--pn2);color:var(--fg);font:inherit;font-weight:600}
 .chip.sel{background:var(--ac);border-color:var(--ac)}.chip.cur{outline:2px solid var(--ok)}
 .dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.4);display:inline-block}
 #panel{background:var(--pn);overflow-y:auto;max-height:42vh;padding:14px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .t-write #panel{max-height:24vh;overflow-y:auto}
-.t-write #stage{min-height:390px;flex:1 1 auto}.t-write #panel{max-height:28vh}
+.t-write #stage{min-height:0;flex:1 1 auto}.t-write #panel{max-height:28vh}
 .t-write #ink{touch-action:none}
 #ink{cursor:crosshair}
 .t-notes #stage,.t-notes #tray{display:none}.t-notes #panel{flex:1;max-height:none}
@@ -135,7 +139,7 @@ body.resizing #splitHandle{pointer-events:auto !important}
 /* ChemLab 3D usability patch */
 html,body{height:100%;min-height:100%;}
 #panel{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
-#stage{min-height:72px;flex:1 1 auto;}
+#stage{min-height:0;flex:1 1 auto;}
 #panel{flex:0 1 34vh;min-height:34px;max-height:88vh;box-sizing:border-box;overscroll-behavior:contain;padding-bottom:18px;}
 #splitHandle{height:30px;min-height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center;gap:12px;position:relative;z-index:30;background:#101b33;border-top:1px solid #293958;border-bottom:1px solid #293958;touch-action:none;cursor:row-resize;color:#dce7ff;}
 #splitHandle:before{content:"";width:54px;height:5px;border-radius:6px;background:#8395b8;box-shadow:0 0 0 5px rgba(131,149,184,.12);}
@@ -151,7 +155,7 @@ body:not(.t-rxn) #panel{padding-bottom:calc(84px + env(safe-area-inset-bottom))!
 body.resizing{touch-action:none;}
 body.resizing #panel{overflow:hidden;}
 #panel[data-h="min"] .pg{opacity:0;pointer-events:none;}
-.t-model #stage,.t-lab #stage{min-height:64px;}
+.t-model #stage,.t-lab #stage{min-height:0;}
 .t-model #panel,.t-lab #panel{min-height:34px;}
 .t-rxn #stage,.t-rxn #tray{display:none;}
 .t-rxn #splitHandle{display:none;}
@@ -224,10 +228,10 @@ body.focus-properties #panel .pg{opacity:1!important;pointer-events:auto!importa
 <script src="./api-config.js"></script>
 </head><body class="t-write empty">
 <div id="stage">
- <canvas id="gl"></canvas><canvas id="ink"></canvas>
+ <canvas id="gl"></canvas><div id="molRemote3d" aria-label="PubChem 3D molecular structure"></div><canvas id="ink"></canvas>
  <div id="hint">✏️ Write a chemical formula<small>Write clearly; tap the correct suggestion to teach the reader · e.g. HCl · NaOH · CuSO4 · H2O</small></div>
  <div id="banner"></div><div id="temp">🌡 27 °C</div><div id="lbl"></div>
-<div id="ionicOverlay" aria-live="polite"></div><div id="toast"></div><div id="atomixBuild" style="position:absolute;left:8px;bottom:8px;z-index:20;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#9ec5ff;font:11px/1.2 system-ui;pointer-events:none">ATOMIX build 2026-12-01g</div>
+<div id="ionicOverlay" aria-live="polite"></div><div id="toast"></div><div id="atomixBuild" aria-label="ATOMIX logo" style="position:absolute;left:10px;bottom:10px;z-index:20;display:flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid rgba(130,190,255,.22);border-radius:12px;background:rgba(5,12,26,.72);color:#e8f4ff;font:700 11px/1 system-ui;letter-spacing:2px;pointer-events:none;box-shadow:0 3px 14px rgba(0,0,0,.22)"><span style="font:italic 34px/.8 Georgia,serif;color:#62d5ff;letter-spacing:0;text-shadow:0 0 12px rgba(98,213,255,.38)">ɣ</span><span>ATOMIX</span></div>
 </div>
 <div id="tray"></div>
 <div id="splitHandle" title="Drag to resize structure / properties" role="separator" aria-orientation="horizontal" aria-label="Resize structure and properties"></div>
@@ -278,14 +282,14 @@ body.focus-properties #panel .pg{opacity:1!important;pointer-events:auto!importa
     </div>
     <div class="mini" style="margin-top:6px">Uses the currently viewed compound molar mass when available. Avogadro = 6.022×10²³.</div>
   </div>
-  <div class="tool-card"><h3>⚡ Ion charge & formula explorer</h3><div class="row"><input id="ionFormulaInput" class="fl" value="KNO3" placeholder="Enter a neutral formula, e.g. CoCl2"><button id="ionAnalyse" class="go">Analyse</button></div><div id="ionFormulaOutput" class="tool-result">Analyse a formula to see ion charges, counts and charge balance.</div><div class="strip" style="margin-top:8px"><button class="chip" data-ion-example="KNO3">KNO₃</button><button class="chip" data-ion-example="CoCl2">CoCl₂</button><button class="chip" data-ion-example="Al2(SO4)3">Al₂(SO₄)₃</button><button class="chip" data-ion-example="FeCl3">FeCl₃</button><button class="chip" data-ion-example="NH4Cl">NH₄Cl</button></div></div>
+  <div class="tool-card"><h3>⚡ Ion charge & formula explorer</h3><div class="row"><input id="ionFormulaInput" class="fl" value="KNO3" placeholder="Formula or ion, e.g. SO4^2-"><button id="ionAnalyse" class="go">Analyse</button></div><div id="ionFormulaOutput" class="tool-result">Analyse a formula to see ion charges, counts and charge balance.</div><div class="strip" style="margin-top:8px"><button class="chip" data-ion-example="KNO3">KNO₃</button><button class="chip" data-ion-example="CoCl2">CoCl₂</button><button class="chip" data-ion-example="Al2(SO4)3">Al₂(SO₄)₃</button><button class="chip" data-ion-example="FeCl3">FeCl₃</button><button class="chip" data-ion-example="NH4Cl">NH₄Cl</button></div></div>
   <div class="tool-grid">
    <div class="tool-card"><h3>⚖️ Equation balancer</h3><input id="eqInput" value="Al + O2 -> Al2O3" placeholder="H2 + O2 -> H2O"><button id="eqBalance" class="go" style="width:100%;margin-top:7px">Balance equation</button><div id="eqOutput" class="tool-result">Enter reactants and products. The tool balances atoms; it does not invent missing products.</div></div>
    <div class="tool-card"><h3>🧪 Molar mass & composition</h3><input id="massInput" value="KNO3" placeholder="Formula"><button id="massCalc" class="go" style="width:100%;margin-top:7px">Calculate</button><div id="massOutput" class="tool-result"></div></div>
    <div class="tool-card"><h3>⚛️ Electron configuration</h3><input id="ecInput" value="Fe" placeholder="Symbol or name, e.g. Cu or Gold"><button id="ecCalc" class="go" style="width:100%;margin-top:7px">Show configuration</button><div id="ecOut" class="tool-result"></div></div>
    <div class="tool-card"><h3>💦 Solubility checker (ionic)</h3><input id="solInput" value="AgCl" placeholder="e.g. AgCl, BaSO4, Na2CO3"><button id="solCalc" class="go" style="width:100%;margin-top:7px">Check solubility in water</button><div id="solOut" class="tool-result"></div></div>
    <div class="tool-card"><h3>🔢 Mole converter</h3><input id="mcFormula" value="H2O" placeholder="Formula"><div class="tool-inputs"><label>Mass (g)<input id="mcG" type="number" value="36" step="any"></label><label>Moles (mol)<input id="mcMol" type="number" placeholder="auto" step="any"></label></div><button id="mcCalc" class="go" style="width:100%;margin-top:7px">Convert</button><div id="mcOut" class="tool-result"></div></div>
-   <div class="tool-card"><h3>➕ Oxidation-state finder</h3><input id="oxInput" value="KMnO4" placeholder="Formula, e.g. K2Cr2O7"><div class="tool-inputs"><label>Overall charge<input id="oxCharge" type="number" value="0" step="1"></label></div><button id="oxCalc" class="go" style="width:100%;margin-top:7px">Find oxidation states</button><div id="oxOut" class="tool-result"></div></div>
+   <div class="tool-card"><h3>➕ Oxidation-state finder</h3><input id="oxInput" value="KMnO4" placeholder="Formula or ion, e.g. SO4^2-"><div class="tool-inputs"><label>Overall charge (use −2 for sulfate)<input id="oxCharge" type="number" value="0" step="1"></label></div><button id="oxCalc" class="go" style="width:100%;margin-top:7px">Find oxidation states</button><div id="oxOut" class="tool-result"></div></div>
    <div class="tool-card"><h3>📈 Percent yield</h3><div class="tool-inputs"><label>Theoretical yield (g)<input id="pyT" type="number" value="25" step="any"></label><label>Actual yield (g)<input id="pyA" type="number" value="21" step="any"></label></div><button id="pyCalc" class="go" style="width:100%;margin-top:7px">Calculate % yield</button><div id="pyOut" class="tool-result"></div></div>
    <div class="tool-card"><h3>🧮 Empirical formula from %</h3><input id="empInput" value="C:40,H:6.7,O:53.3" placeholder="C:40,H:6.7,O:53.3"><button id="empCalc" class="go" style="width:100%;margin-top:7px">Find simplest ratio</button><div id="empOut" class="tool-result"></div></div>
    <div class="tool-card"><h3>⚗️ Limiting reagent & yield</h3><input id="limEq" value="2 H2 + O2 -> 2 H2O" placeholder="2 H2 + O2 -> 2 H2O"><div class="tool-inputs"><label>Mass reactant 1 (g)<input id="limM1" type="number" value="4" step="any"></label><label>Mass reactant 2 (g)<input id="limM2" type="number" value="32" step="any"></label></div><button id="limCalc" class="go" style="width:100%;margin-top:7px">Calculate limiting reagent</button><div id="limOut" class="tool-result"></div></div>
@@ -588,8 +592,9 @@ function lookup(q){
    if(im&&!DB[q]){const base=im[1].replace(/\s/g,''),mag=+(im[2]||1),sign=im[3]==='+'?'+':'−',bc=parseF(base);
      if(bc){const ENAME={NO3:'Nitrate',NO2:'Nitrite',SO4:'Sulfate',SO3:'Sulfite',CO3:'Carbonate',HCO3:'Hydrogen carbonate',PO4:'Phosphate',OH:'Hydroxide',NH4:'Ammonium',CN:'Cyanide',MnO4:'Permanganate',CrO4:'Chromate',Cr2O7:'Dichromate',ClO3:'Chlorate',ClO4:'Perchlorate',CH3COO:'Acetate',HSO4:'Hydrogen sulfate',Cl:'Chloride',Br:'Bromide',I:'Iodide',F:'Fluoride',O:'Oxide',S:'Sulfide',Na:'Sodium',K:'Potassium',Ca:'Calcium',Mg:'Magnesium',Al:'Aluminium',Fe:'Iron',Cu:'Copper',Zn:'Zinc',Ag:'Silver',H3O:'Hydronium'};
        const c0=lookup(base);if(c0){const ch=(mag>1?mag:'')+sign,nm=(ENAME[base]||c0.n)+(sign==='+'?' cation':' anion');
-         const c=Object.assign({},c0,{n:nm+' ('+base+' '+ch+')',al:[],bond:'Charged ion ('+ch+') — found in salts and solutions, not as a neutral substance',look:'Ion – not an isolable neutral substance',tags:(c0.tags||[]).filter(t=>t!=='generic').concat('ion')});
-         DB[base]=c;return c}}}}
+         const ionKey=base+'^'+(sign==='+'?'+':'-')+(mag>1?mag:'');
+         const c=Object.assign({},c0,{f:ionKey,n:nm+' ('+base+' '+ch+')',al:[],bond:'Charged ion ('+ch+') — found in salts and solutions, not as a neutral substance',look:'Ion – not an isolable neutral substance',tags:(c0.tags||[]).filter(t=>t!=='generic').concat('ion')});
+         DB[ionKey]=c;return c}}}}
   if(DB[q])return DB[q];
   const low=q.toLowerCase().replace(/\s/g,'');
   for(const k in DB)if(k.toLowerCase()===low)return DB[k];
@@ -757,17 +762,17 @@ function renderTray(){
     T.appendChild(b)})}
 function toggleSel(f){if(S.sel.has(f))S.sel.delete(f);else S.sel.add(f);renderTray();if(S.tab==='lab')renderLab();else toast((S.sel.has(f)?'Selected ':'Deselected ')+f+' · open 🧪 Lab to mix')}
 /* ============ INK + HANDWRITING ============ */
-const ink=$('#ink'),ic=ink.getContext('2d');let strokes=[],cur=null,idleT,dpr=Math.min(devicePixelRatio||1,2),mainRecognizeSeq=0;
+const ink=$('#ink'),ic=ink.getContext('2d');let strokes=[],cur=null,idleT,dpr=Math.min(devicePixelRatio||1,2),mainRecognizeSeq=0,inkPointCount=0;
 function inkSize(){const r=$('#stage').getBoundingClientRect();if(r.width<2)return;ink.width=r.width*dpr;ink.height=r.height*dpr;redraw()}
 function style(){ic.setTransform(dpr,0,0,dpr,0,0);ic.lineCap='round';ic.lineJoin='round';ic.lineWidth=5;ic.strokeStyle='#eaf2ff';ic.shadowColor='rgba(120,170,255,.6)';ic.shadowBlur=6}
 function redraw(){ic.setTransform(1,0,0,1,0,0);ic.clearRect(0,0,ink.width,ink.height);style();strokes.forEach(s=>{ic.beginPath();s.forEach((p,i)=>i?ic.lineTo(p.x,p.y):ic.moveTo(p.x,p.y));if(s.length===1)ic.lineTo(s[0].x+.1,s[0].y);ic.stroke()})}
-function clearInk(){mainRecognizeSeq++;strokes=[];cur=null;clearTimeout(idleT);redraw();document.body.classList.toggle('empty',S.tab==='write'&&!S.bench.length)}
+function clearInk(){mainRecognizeSeq++;strokes=[];inkPointCount=0;cur=null;clearTimeout(idleT);redraw();document.body.classList.toggle('empty',S.tab==='write'&&!S.bench.length)}
 function ipt(e){const r=ink.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-ink.addEventListener('pointerdown',e=>{e.preventDefault();mainRecognizeSeq++;ink.setPointerCapture(e.pointerId);clearTimeout(idleT);cur=[ipt(e)];strokes.push(cur);document.body.classList.remove('empty');style();ic.beginPath();ic.moveTo(cur[0].x,cur[0].y)});
-ink.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of(evs.length?evs:[e])){const p=ipt(ev);const l=cur[cur.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)<1.5)continue;cur.push(p);ic.lineTo(p.x,p.y);ic.stroke();ic.beginPath();ic.moveTo(p.x,p.y)}});
+ink.addEventListener('pointerdown',e=>{e.preventDefault();mainRecognizeSeq++;try{ink.setPointerCapture(e.pointerId)}catch(_){/* Pointer capture can fail during Android WebView focus changes. */}clearTimeout(idleT);cur=[ipt(e)];strokes.push(cur);inkPointCount++;document.body.classList.remove('empty');style();ic.beginPath();ic.moveTo(cur[0].x,cur[0].y)});
+ink.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of(evs.length?evs:[e])){const p=ipt(ev);const l=cur[cur.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)<1.5)continue;if(cur.length>=2500||inkPointCount>=6000)continue;cur.push(p);inkPointCount++;ic.lineTo(p.x,p.y);ic.stroke();ic.beginPath();ic.moveTo(p.x,p.y)}});
 const endInk=e=>{if(!cur)return;if(cur.length===1){ic.beginPath();ic.arc(cur[0].x,cur[0].y,2.5,0,7);ic.fillStyle='#eaf2ff';ic.fill()}cur=null;clearTimeout(idleT);idleT=setTimeout(recognize,750)};
 ink.addEventListener('pointerup',endInk);ink.addEventListener('pointercancel',endInk);
-$('#bUndo').onclick=()=>{strokes.pop();redraw();clearTimeout(idleT);if(strokes.length)idleT=setTimeout(recognize,300);else{$('#cands').innerHTML='';$('#fi').value='';go('write')}};
+$('#bUndo').onclick=()=>{const removed=strokes.pop();inkPointCount=Math.max(0,inkPointCount-(removed?removed.length:0));redraw();clearTimeout(idleT);if(strokes.length)idleT=setTimeout(recognize,300);else{$('#cands').innerHTML='';$('#fi').value='';go('write')}};
 $('#bClr').onclick=()=>{clearInk();$('#cands').innerHTML='';$('#fi').value=''};
 /* --- recogniser: stroke clusters -> glyph template match -> snap to chemical list --- */
 const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789()';
@@ -893,47 +898,72 @@ function normalizeMLKitFormula(value){
   for(const candidate of tries){if(candidate&&parseF(candidate))return candidate}
   return s;
 }
+// Rank likely handwriting confusions against ATOMIX's chemistry database.
+// Corrections are presented as suggestions, never silently accepted.
+const CHEMISTRY_FORMULA_HINTS=new Set(['H2O','H2O2','NH3','CH4','CO','CO2','HCl','HBr','HI','HNO3','H2SO4','H3PO4','H2CO3','HNO2','CH3COOH','NaOH','KOH','Ca(OH)2','NaCl','KCl','CaCl2','AgNO3','Pb(NO3)2','KI','Na2CO3','NaHCO3','CaCO3','CuSO4','FeCl3','FeSO4','MgSO4','ZnSO4','BaCl2','BaSO4','AgCl','PbI2','CuO','Fe2O3','Al2O3','Na2SO4','KNO3','NH4Cl']);
+function chemistryAwareFormulaCandidates(value){
+  const raw=normalizeMLKitFormula(value),pool=new Set([raw]);let frontier=[raw];
+  const swaps=[['C','O'],['O','C'],['9','4'],['4','9'],['0','O'],['O','0'],['I','1'],['1','I']];
+  for(let depth=0;depth<2;depth++){const next=[];for(const base of frontier)for(const [from,to] of swaps)for(let i=0;i<base.length;i++)if(base[i]===from){const v=base.slice(0,i)+to+base.slice(i+1);if(!pool.has(v)){pool.add(v);next.push(v)}}frontier=next}
+  return [...pool].filter(f=>parseF(f)).map(f=>({f,known:!!DB[f]||CHEMISTRY_FORMULA_HINTS.has(f)})).sort((a,b)=>Number(b.known)-Number(a.known)).map(x=>x.f);
+}
 let nativeFormulaNoticeShown=false;
-async function recognize(){
+async function recognizeBase(){
   if(!strokes.length)return;
   const seq=++mainRecognizeSeq;
-  const local=recognizeLocal();
+  // Android must use native ML Kit first. Building hundreds of browser glyph
+  // templates before every native request wastes WebView memory and can kill
+  // lower-memory phones on the first handwriting attempt.
+  let local=null;
+  const localFallback=()=>local||(local=recognizeLocal());
   const api=window.ChemLabMLKit;
-  if(!api||typeof api.recognizeDigitalInk!=='function'||typeof window.ChemLabMLKitCall!=='function'){
-    if(!nativeFormulaNoticeShown){nativeFormulaNoticeShown=true;toast('For Google ML Kit handwriting, open the installed ChemLab Android app. Local reader used here.')}
-    return local;
+  const hasNative=!!(api&&typeof api.recognizeDigitalInk==='function'&&typeof window.ChemLabMLKitCall==='function');
+  if(!hasNative){
+    if(!nativeFormulaNoticeShown){nativeFormulaNoticeShown=true;toast('Google ML Kit is available in the installed ATOMIX Android app. Using the local reader here.')}
+    return localFallback();
   }
   if(!nativeFormulaNoticeShown){nativeFormulaNoticeShown=true;toast('Reading formula with Google ML Kit…')}
   try{
     let stamp=0;
     const nativeStrokes=strokes.map(st=>st.map(p=>{stamp=Math.max(stamp+1,Number(p.t)||Date.now());return{x:p.x,y:p.y,t:stamp}}));
     const result=await window.ChemLabMLKitCall('recognizeDigitalInk',{width:Math.max(1,ink.clientWidth),height:Math.max(1,ink.clientHeight),strokes:nativeStrokes},60000);
-    if(seq!==mainRecognizeSeq||!strokes.length)return local;
+    if(seq!==mainRecognizeSeq||!strokes.length)return null;
     const nativeItems=[],seen=new Set();
     const candidates=Array.isArray(result?.candidates)?result.candidates:(result?.text?[{text:result.text}]:[]);
     for(const item of candidates){
-      const f=normalizeMLKitFormula(item?.text);
-      if(!f||!parseF(f)||seen.has(f))continue;
-      seen.add(f);
-      nativeItems.push({f,sub:(DB[f]?.n||'Valid formula')+' · Google ML Kit',native:true});
-      if(nativeItems.length>=5)break;
+      const raw=normalizeMLKitFormula(item?.text);
+      for(const f of chemistryAwareFormulaCandidates(raw)){
+        if(!f||!parseF(f)||seen.has(f))continue;seen.add(f);
+        const repaired=f!==raw&&(!!DB[f]||CHEMISTRY_FORMULA_HINTS.has(f));
+        nativeItems.push({f,sub:(DB[f]?.n||'Valid formula')+(repaired?' · chemistry-aware suggestion':' · Google ML Kit'),native:true,repaired});
+        if(nativeItems.length>=8)break;
+      }
+      if(nativeItems.length>=8)break;
     }
-    if(!nativeItems.length)return local;
-    const merged=[...nativeItems,...(local?.list||[]).filter(x=>!seen.has(x.f))].slice(0,8);
+    if(!nativeItems.length)return localFallback();
     const box=$('#cands');box.innerHTML='';
-    merged.forEach(item=>{
+    nativeItems.forEach(item=>{
       const b=document.createElement('button');b.className='cand';
       b.innerHTML=fmt(item.f)+`<small>${item.sub||'Valid formula · review before adding'}</small>`;
-      b.onclick=()=>{mainRecognizeSeq++;if(!item.native&&local?.cs)learnHandwriting(local.cs,item.f);addChem(item.f)};
+      b.onclick=()=>{mainRecognizeSeq++;addChem(item.f)};
       box.appendChild(b);
     });
-    $('#fi').value=merged[0].f;
-    toast('Google ML Kit suggested '+merged[0].f+' · check it, then tap Add');
-    return{raw:merged[0].f,list:merged,cs:local?.cs||[]};
+    $('#fi').value=nativeItems[0].f;
+    toast((nativeItems[0].repaired?'Chemistry-aware suggestion: ':'Google ML Kit suggested ')+nativeItems[0].f+' · check it, then tap Add');
+    return{raw:nativeItems[0].f,list:nativeItems,cs:[]};
   }catch(error){
     if(seq===mainRecognizeSeq)console.warn('Main formula ML Kit recognition unavailable; keeping local suggestions.',error);
-    return local;
+    return localFallback();
   }
+}
+// Pen pad entry point: on-device readers first (ML Kit / glyph matcher), then Tesseract OCR and the
+// online chemistry-aware corrector (ink-reader.js + /api/formula) refine the suggestions.
+async function recognize(){
+  const p=recognizeBase(),seq=mainRecognizeSeq,snap=strokes.map(st=>st.slice());
+  const base=await p;
+  if(!window.ATOMIXInk||seq!==mainRecognizeSeq||!strokes.length)return base;
+  window.ATOMIXInk.refine({strokes:snap,base,isCurrent:()=>seq===mainRecognizeSeq&&strokes.length>0}).catch(e=>console.warn('ATOMIX pen reader:',e));
+  return base;
 }
 $('#bAdd').onclick=()=>{mainRecognizeSeq++;const v=$('#fi').value;if(v.trim())addChem(v)};
 $('#fi').addEventListener('keydown',e=>{if(e.key==='Enter')$('#bAdd').click()});
@@ -941,6 +971,21 @@ $('#fi').addEventListener('input',()=>{mainRecognizeSeq++;document.body.classLis
 const Q=$('#quick');COMMON.forEach(f=>{const b=document.createElement('button');b.className='chip';b.innerHTML=`<i class="dot" style="background:${DB[f].col}"></i><span>${fmt(f)}</span>`;b.onclick=()=>addChem(f);Q.appendChild(b)});
 /* ============ THREE.JS ============ */
 let renderer=null,cam,gl=$('#gl'),glOK=false;
+let remote3dViewer=null,remote3dLoad=null,remote3dFormula=null;
+function syncRemoteMoleculeVisibility(){const el=$('#molRemote3d');const active=!!(remote3dViewer&&S.tab==='model'&&S.cur&&DB[S.cur]?.online?.sdf);if(el)el.style.display=active?'block':'none';gl.style.visibility=active?'hidden':'visible'}
+function load3DMol(){if(window.$3Dmol)return Promise.resolve(window.$3Dmol);if(remote3dLoad)return remote3dLoad;remote3dLoad=new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js';sc.async=true;sc.onload=()=>window.$3Dmol?resolve(window.$3Dmol):reject(new Error('3Dmol.js did not initialize'));sc.onerror=()=>reject(new Error('Could not load 3Dmol.js'));document.head.appendChild(sc)});return remote3dLoad}
+async function showPubChem3D(c){if(!c?.online?.sdf||!$('#molRemote3d'))return;const formula=c.f,sdf=c.online.sdf;try{const lib=await load3DMol();if(S.cur!==formula||S.tab!=='model')return;if(!remote3dViewer){remote3dViewer=lib.createViewer('molRemote3d',{backgroundColor:'#0b1220',antialias:true,disableFog:false});}if(remote3dFormula!==formula){remote3dViewer.clear();remote3dViewer.addModel(sdf,'sdf');remote3dFormula=formula;}applyRemote3DStyle(moleculeStyle);remote3dViewer.zoomTo();remote3dViewer.resize();remote3dViewer.render();syncRemoteMoleculeVisibility();}catch(e){console.warn('PubChem 3D viewer unavailable; retaining ATOMIX renderer',e);syncRemoteMoleculeVisibility()}}
+function applyRemote3DStyle(style){if(!remote3dViewer)return;remote3dViewer.removeAllSurfaces();if(style==='spacefill')remote3dViewer.setStyle({}, {sphere:{scale:1}});else if(style==='wireframe')remote3dViewer.setStyle({}, {line:{linewidth:2}});else remote3dViewer.setStyle({}, {stick:{radius:.16},sphere:{scale:.25}});remote3dViewer.render()}
+let moleculeStyle='ball-stick',activeMoleculeGroup=null;
+function applyMoleculeStyle(style){
+  moleculeStyle=style;
+  if(activeMoleculeGroup)activeMoleculeGroup.traverse(o=>{
+    if(o.userData.atomRadius){const r=o.userData.atomRadius*(style==='spacefill'?1.62:style==='wireframe'?.82:1);o.scale.setScalar(r);if(o.userData.atomMaterial)o.material=style==='wireframe'?o.userData.wireMaterial:o.userData.atomMaterial}
+    if(o.userData.bondRadius){const w=style==='wireframe'?.035:o.userData.bondRadius;o.scale.x=w;o.scale.z=w;o.visible=style!=='spacefill'}
+  });
+  applyRemote3DStyle(style);
+  ['bBall','bSpace','bWire'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.classList.toggle('sel',['ball-stick','spacefill','wireframe'][i]===style)});
+}
 const sceneM=new THREE.Scene(),sceneL=new THREE.Scene();
 const vM={rx:.25,ry:0,z:8,drag:false},vL={rx:.12,ry:.35,z:11.5,drag:false};
 // Higher-resolution geometry and physically based surfaces give the models a
@@ -965,26 +1010,28 @@ const mat=(col,o)=>matC[col]||(matC[col]=new THREE.MeshPhysicalMaterial(Object.a
   reflectivity:.72,bumpMap:atomMicroSurface,bumpScale:.007
 },o||{})));
 function lights(sc){
-  const hemi=new THREE.HemisphereLight(0xeaf3ff,0x172033,.9);sc.add(hemi);
-  const key=new THREE.DirectionalLight(0xfff1df,1.35);key.position.set(-4,6,7);sc.add(key);
-  const fill=new THREE.DirectionalLight(0x8bbdff,.72);fill.position.set(5,2,4);sc.add(fill);
-  const rim=new THREE.DirectionalLight(0x9aaeff,1.05);rim.position.set(1,3,-6);sc.add(rim);
-  const bounce=new THREE.DirectionalLight(0xffd7bd,.22);bounce.position.set(-3,-2,4);sc.add(bounce);
+  const hemi=new THREE.HemisphereLight(0xdde9ff,0x080f1c,.34);sc.add(hemi);
+  const key=new THREE.DirectionalLight(0xdde9ff,.58);key.position.set(-4,6,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.5;key.shadow.camera.far=28;key.shadow.bias=-.00018;sc.add(key);
+  const fill=new THREE.DirectionalLight(0x82b5ff,.22);fill.position.set(5,2,4);sc.add(fill);
+  const rim=new THREE.DirectionalLight(0x849bc8,.22);rim.position.set(1,3,-6);sc.add(rim);
+  const bounce=new THREE.DirectionalLight(0xaac0df,.035);bounce.position.set(-3,-2,4);sc.add(bounce);
 }
+sceneM.background=new THREE.Color(0x0b1220);sceneL.background=new THREE.Color(0x0b1220);sceneL.fog=new THREE.Fog(0x0b1220,17,38);
 lights(sceneM);lights(sceneL);
 const mg=new THREE.Group();sceneM.add(mg);
 function showModel(f){
   if(window.__resolveFormula)f=window.__resolveFormula(f)||f;
   S.cur=f;const c=DB[f];renderTray();onlineCompoundResearch(c);if(!c.info)research(c);
+  const structureStatus=$('#molStructureStatus');if(structureStatus)structureStatus.textContent=c.structureSource==='PubChem 3-D record'?'Verified 3D conformer supplied by PubChem.':c.online?.found===false?'No verified PubChem 3D conformer was matched; showing a clearly identified schematic model.':'Retrieving a verified online 3D conformer from PubChem…';
   while(mg.children.length)mg.remove(mg.children[0]);
   let g;try{g=c.geo()}catch(err){g=inventory(parseF(c.f)||{})()}const A=g.A,B=g.B;let Rm=.5;A.forEach(a=>{Rm=Math.max(Rm,a.p.length()+EL[a.e][2]*g.rs)});
   const k=Math.min(1.75,2.25/Rm),grp=new THREE.Group();
-  A.forEach(a=>{const m=new THREE.Mesh(atomGeo,mat(EL[a.e][1]));const r=EL[a.e][2]*g.rs*0.82;m.scale.setScalar(r);m.position.copy(a.p);grp.add(m);const lb=symSprite(a.e);lb.position.copy(a.p);const labelFloor=A.length>40?.13:(A.length>20?.19:.32),labelFactor=A.length>40?1.0:(A.length>20?1.28:1.75);lb.scale.setScalar(Math.max(labelFloor,r*labelFactor));grp.add(lb)});
+  A.forEach(a=>{const atomMaterial=mat(EL[a.e][1]),wireMaterial=new THREE.MeshBasicMaterial({color:EL[a.e][1],wireframe:true});const m=new THREE.Mesh(atomGeo,atomMaterial);const r=EL[a.e][2]*g.rs*0.82;m.userData.atomRadius=r;m.userData.atomMaterial=atomMaterial;m.userData.wireMaterial=wireMaterial;m.castShadow=true;m.receiveShadow=true;m.scale.setScalar(r);m.position.copy(a.p);grp.add(m);const lb=symSprite(a.e);lb.position.copy(a.p);const labelFloor=A.length>40?.13:(A.length>20?.19:.32),labelFactor=A.length>40?1.0:(A.length>20?1.28:1.75);lb.scale.setScalar(Math.max(labelFloor,r*labelFactor));grp.add(lb)});
   B.forEach(b=>{const p=A[b[0]].p,q=A[b[1]].p,dir=q.clone().sub(p),len=dir.length(),mid=p.clone().add(q).multiplyScalar(.5);
     const n=b[2],th=b[3],perp=new V3(0,0,1).cross(dir.clone().normalize());if(perp.lengthSq()<.01)perp.set(0,1,0).cross(dir).normalize();perp.normalize();
-    for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.2,m=new THREE.Mesh(bondGeo,mat(th?'#7f90b0':'#c9d3e6'));const w=th?.04:(n>1?.065:.1);m.scale.set(w,len,w);m.position.copy(mid).addScaledVector(perp,off);m.quaternion.setFromUnitVectors(new V3(0,1,0),dir.clone().normalize());grp.add(m)}});
+    for(let i=0;i<n;i++){const off=(i-(n-1)/2)*.2,m=new THREE.Mesh(bondGeo,mat(th?'#7f90b0':'#c9d3e6'));const w=th?.04:(n>1?.065:.1);m.userData.bondRadius=w;m.castShadow=true;m.receiveShadow=true;m.scale.set(w,len,w);m.position.copy(mid).addScaledVector(perp,off);m.quaternion.setFromUnitVectors(new V3(0,1,0),dir.clone().normalize());grp.add(m)}});
   if(g.ionic&&g.ions?.length){const picks=[];for(const typ of ['cation','anion']){const pool=g.ions.filter(x=>x.kind===typ&&x.charge);if(pool.length)picks.push(pool[0])}picks.forEach((ion,i)=>{const chip=ionBadgeSprite(ion.formula,ion.charge,ion.kind);chip.position.copy(ion.center).add(new V3(0,1.25,0));grp.add(chip)})}
-  grp.scale.setScalar(k);mg.add(grp);
+  grp.scale.setScalar(k);mg.add(grp);activeMoleculeGroup=grp;applyMoleculeStyle(moleculeStyle);if(c.online?.sdf)showPubChem3D(c);else{remote3dFormula=null;syncRemoteMoleculeVisibility()}
   const box=new THREE.Box3().setFromObject(grp),ctr=box.getCenter(new V3());grp.position.sub(ctr);
   vM.z=clamp(Rm*k*3.1+3.5,7,18);
   $('#lbl').innerHTML=fmt(f);const ov=$('#ionicOverlay'),ip=ionicParts(f);if(ov){if(g.ionic&&ip&&ip.cation.q&&ip.anion.q){const net=ip.catN*ip.cation.q+ip.anN*ip.anion.q;ov.innerHTML=`<div class="ion-head">IONIC CRYSTAL · ELECTROSTATIC IONS · CHARGES SHOWN</div><div class="species">${eqSub(ip.cation.f)}<sup>${ionChargeText(ip.cation.q)}</sup><small>CATION · ${ip.catN} PER FORMULA UNIT</small></div><div class="species anion">${eqSub(ip.anion.f)}<sup>${ionChargeText(ip.anion.q)}</sup><small>ANION · ${ip.anN} PER FORMULA UNIT</small></div><div class="ion-net">NET CHARGE: ${ip.catN} × (+${ip.cation.q}) + ${ip.anN} × (−${Math.abs(ip.anion.q)}) = ${net} · NEUTRAL</div>`;ov.style.display='flex'}else if(g.ionic||c.bond.toLowerCase().includes('ionic')){ov.innerHTML='<div class="ion-head">IONIC LATTICE · CHARGE ASSIGNMENT NOT VERIFIED</div><div class="species">NOT VERIFIED</div>';ov.style.display='flex'}else{ov.innerHTML='';ov.style.display='none'}}renderModelPanel(g)}
@@ -1000,6 +1047,11 @@ function renderModelPanel(geometry=null){
   P.innerHTML=`<div class="card"><div class="head"><div class="sw" style="background:${c.col}"></div><div class="fl"><h2>${fmt(c.f)} · ${c.n}</h2><div class="sub"><span class="badge">${ST[c.st]}</span>${c.haz.split(' ').map(h=>`<span class="badge b-${h}">${{corrosive:'☣ Corrosive',toxic:'☠ Toxic',flammable:'🔥 Flammable',oxidiser:'⚡ Oxidiser',oxiser:'⚡ Oxidiser',irritant:'⚠ Irritant',harmful:'⚠ Harmful',safe:'✔ Low hazard'}[h]||h}</span>`).join('')}</div></div></div>
     ${infoHTML(c)}${ionicInfoHTML(c.f,geometry?.ionicCharges)|| (c.bond.toLowerCase().includes('ionic')?'<div class="w ion-card"><b>⚠ IONIC CLASSIFICATION</b><div class="mini">Bonding is marked ionic, but the compact charge database could not assign a verified cation/anion pair. The model will not invent charges.</div></div>':'')}<div class="lbl">Atoms in the model</div><div class="leg">${els.map(e=>`<span><i class="dot" style="background:${EL[e][1]}"></i>${e}${cnt[e]>1?' ×'+cnt[e]:''}</span>`).join('')}</div>
 
+  <!-- Molecular display styles: geometry is unchanged; only its visual representation changes. -->
+  <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+    <button id="bBall" class="chip">Ball &amp; stick</button><button id="bSpace" class="chip">Space-filling</button><button id="bWire" class="chip">Wireframe</button>
+  </div>
+  <div class="mini" id="molStructureStatus">Checking for a verified online 3D molecular conformer…</div>
   <!-- View toggles + export (features 3,9,10) -->
   <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
     <button id="bLewis" class="chip">Lewis / e⁻ dots</button>
@@ -1009,12 +1061,14 @@ function renderModelPanel(geometry=null){
 
   <div class="row"><button id="bToLab" class="go fl">🧪 Use in Lab</button><button id="bRem">Remove</button></div><div class="mini">Drag / touch-drag to rotate · pinch or wheel to zoom · auto-spin pauses while dragging${c.bond.startsWith('Ionic')?' · ionic lattice: ions are not joined by covalent bond sticks; bonds inside polyatomic ions are shown':''}${c.bond&&c.bond.includes('°')?' · '+c.bond:''}</div>
   <div class="mini" style="margin-top:4px;opacity:.85">${c.look||''}${c.fact&&c.fact!=='–'?' · '+c.fact:''}</div></div>`;
+  $('#bBall').onclick=()=>applyMoleculeStyle('ball-stick');$('#bSpace').onclick=()=>applyMoleculeStyle('spacefill');$('#bWire').onclick=()=>applyMoleculeStyle('wireframe');applyMoleculeStyle(moleculeStyle);
   $('#bToLab').onclick=()=>{S.sel.add(S.cur);renderTray();go('lab')};
   $('#bRem').onclick=()=>{const f=S.cur;S.bench=S.bench.filter(x=>x!==f);S.sel.delete(f);S.cur=S.bench[0]||null;renderTray();if(S.cur)showModel(S.cur);else go('write')}}
 /* --- lab scene --- */
 const lab=new THREE.Group();sceneL.add(lab);
-const M=(g,c,o)=>new THREE.Mesh(g,new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.36,metalness:.12,clearcoat:.22,clearcoatRoughness:.28},o||{})));
-const table=M(new THREE.CylinderGeometry(4.2,4.2,.15,64),0x1f2b45);table.position.y=-.075;lab.add(table);
+const M=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.32,metalness:.1,clearcoat:.38,clearcoatRoughness:.2},o||{})));m.castShadow=true;m.receiveShadow=true;return m};
+const labFloor=M(new THREE.PlaneGeometry(60,60),0x080f1d,{roughness:.94,metalness:0});labFloor.rotation.x=-Math.PI/2;labFloor.position.y=-.17;labFloor.receiveShadow=true;lab.add(labFloor);
+const table=M(new THREE.CylinderGeometry(4.2,4.2,.15,64),0x17253b);table.position.y=-.075;lab.add(table);
 const stove=new THREE.Group();lab.add(stove);
 const sb=M(new THREE.CylinderGeometry(1.2,1.4,.35,32),0x3b4458);sb.position.y=.17;stove.add(sb);
 const sp=M(new THREE.CylinderGeometry(.2,.2,.9,16),0x8b95a8);sp.position.y.valueOf;sp.position.y=.7;stove.add(sp);
@@ -1039,7 +1093,7 @@ const pptM=new THREE.Mesh(new THREE.CylinderGeometry(1.03,1.03,1,48),new THREE.M
 const PPT_N=560,pptPos=new Float32Array(PPT_N*3),pptBirth=new Float32Array(PPT_N),pptX=new Float32Array(PPT_N),pptZ=new Float32Array(PPT_N),pptPhase=new Float32Array(PPT_N);
 for(let i=0;i<PPT_N;i++){pptPos[i*3]=pptPos[i*3+1]=pptPos[i*3+2]=-999;pptBirth[i]=Math.random()*.58;pptPhase[i]=Math.random()*Math.PI*2;const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.82;pptX[i]=Math.cos(a)*r;pptZ[i]=Math.sin(a)*r;}
 const pptGeo=new THREE.BufferGeometry();pptGeo.setAttribute('position',new THREE.BufferAttribute(pptPos,3));
-const pptCloudMat=new THREE.PointsMaterial({color:0xffd400,size:.075,transparent:true,opacity:0,depthWrite:false,sizeAttenuation:true,roughness:1});
+const pptCloudMat=new THREE.PointsMaterial({color:0xe6eaf2,size:.075,transparent:true,opacity:0,depthWrite:false,sizeAttenuation:true});
 const pptCloud=new THREE.Points(pptGeo,pptCloudMat);pptCloud.frustumCulled=false;pptCloud.renderOrder=4;beaker.add(pptCloud);
 function resetPrecipitateCloud(){pptCloudMat.opacity=0;for(let i=0;i<PPT_N;i++){pptPos[i*3]=pptPos[i*3+1]=pptPos[i*3+2]=-999;}pptGeo.attributes.position.needsUpdate=true;}
 function updatePrecipitateCloud(){
@@ -1059,17 +1113,45 @@ function updatePrecipitateCloud(){
 }
 const foamM=new THREE.Mesh(new THREE.CylinderGeometry(1.14,1.08,1,24),new THREE.MeshPhysicalMaterial({color:0xf6f9ff,roughness:.58,clearcoat:.16}));foamM.visible=false;beaker.add(foamM);
 const solidsG=new THREE.Group();beaker.add(solidsG);
-const aiAtomsG=new THREE.Group();beaker.add(aiAtomsG);let aiActors=[];
-function clearAIParticles(){while(aiAtomsG.children.length){const o=aiAtomsG.children[0];aiAtomsG.remove(o);o.traverse?.(x=>{if(x.geometry)x.geometry.dispose();if(x.isSprite&&x.material?.map)x.material.map.dispose();if(x.isSprite&&x.material)x.material.dispose()})}aiActors=[]}
-function makeAIParticleLabel(label){const c=document.createElement('canvas');c.width=256;c.height=72;const x=c.getContext('2d');x.fillStyle='rgba(8,18,35,.82)';x.fillRect(4,4,248,64);x.font='bold 30px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(label,128,36,236);const tex=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(.42,.12,1);sp.position.y=.18;sp.renderOrder=12;return sp}
-function makeAIParticles(items){clearAIParticles();(items||[]).slice(0,4).forEach((item,i)=>{const f=item.id,cp=parseF(f)||{},els=Object.keys(cp),g=new THREE.Group();let idx=0;for(const e of els){for(let n=0;n<Math.min(cp[e],3)&&idx<7;n++,idx++){const ang=idx*2.399,rad=idx===0?0:.065+idx*.008,m=new THREE.Mesh(new THREE.SphereGeometry(.048,16,12),mat(EL[e]?.[1]||'#aab6c8'));m.position.set(Math.cos(ang)*rad,Math.sin(ang)*rad,.03*(idx%2));g.add(m)}}if(!idx){const m=new THREE.Mesh(new THREE.SphereGeometry(.06,16,12),mat('#b7c6dc'));g.add(m)}g.add(makeAIParticleLabel(f));const startX=items.length===1?0:(i%2===0?-.28:.28),startZ=(i-Math.floor(items.length/2))*.05;g.position.set(startX,.28+i*.04,startZ);aiAtomsG.add(g);aiActors.push({g,startX,startZ,index:i,formula:f})})}
+const aiAtomsG=new THREE.Group();beaker.add(aiAtomsG);let aiActors=[],aiAtomGeo=null;
+function clearAIParticles(){while(aiAtomsG.children.length){const o=aiAtomsG.children[0];aiAtomsG.remove(o);o.traverse?.(x=>{if(x.geometry&&x.geometry!==aiAtomGeo)x.geometry.dispose();if(x.isSprite&&x.material?.map)x.material.map.dispose();if(x.isSprite&&x.material)x.material.dispose()})}aiActors=[]}
+function makeAIParticleLabel(label){const c=document.createElement('canvas');c.width=256;c.height=72;const x=c.getContext('2d');x.fillStyle='rgba(8,18,35,.82)';x.fillRect(4,4,248,64);x.font='bold 30px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(label,128,36,236);const tex=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(.42,.12,1);sp.position.y=.18;sp.renderOrder=12;sp.visible=false;return sp}
+aiAtomGeo=new THREE.SphereGeometry(.048,12,10);
+function representativeMoleculeCount(item){
+  const c=DB[item.id],amount=Math.max(0,Number(item.amt)||0);
+  if(c&&c.st==='g')return Math.round(clamp(8+amount*4,8,16));
+  if(c&&(c.st==='l'||c.st==='aq'))return Math.round(clamp(6+amount/10,6,12));
+  return Math.round(clamp(4+amount/5,4,10));
+}
+function makeAIParticles(items){
+  clearAIParticles();
+  (items||[]).slice(0,4).forEach((item,itemIndex)=>{
+    const f=item.id,cp=parseF(f)||{},els=Object.keys(cp),count=representativeMoleculeCount(item);
+    for(let rep=0;rep<count;rep++){
+      const g=new THREE.Group();let idx=0;
+      for(const e of els){
+        for(let n=0;n<Math.min(cp[e],3)&&idx<7;n++,idx++){
+          const ang=idx*2.399,rad=idx===0?0:.065+idx*.008;
+          const m=new THREE.Mesh(aiAtomGeo,mat(EL[e]?.[1]||'#aab6c8'));
+          m.position.set(Math.cos(ang)*rad,Math.sin(ang)*rad,.03*(idx%2));g.add(m);
+        }
+      }
+      if(!idx){const m=new THREE.Mesh(aiAtomGeo,mat('#b7c6dc'));g.add(m)}
+      if(rep===0)g.add(makeAIParticleLabel(f));
+      const angle=rep*2.399963229728653,radius=.08+Math.sqrt((rep+.5)/count)*.48;
+      const startX=Math.cos(angle)*radius,startZ=Math.sin(angle)*radius,startY=.22+(rep%4)*.07;
+      g.position.set(startX,startY,startZ);aiAtomsG.add(g);
+      aiActors.push({g,startX,startZ,startY,index:aiActors.length,formula:f,itemIndex,rep});
+    }
+  });
+}
 function aiParticleTick(){
   if(!aiActors.length||!['run','done'].includes(S.phase))return;
   const defaults=S.res?.type==='complex'?['dissociate','approach','form_complex','colour_change']:S.res?.type==='precip'||S.res?.ppt?['dissociate','exchange','approach','precipitate','settle']:S.res?.gas?['approach','exchange','evolve_gas','spread']:S.res?['approach','exchange','release_heat','spread']:['mix_only','spread'];
   const steps=S.aiSteps?.length?S.aiSteps.map(x=>({event:x.event,motion:x.motion,duration:x.duration})):defaults.map((event)=>({event,motion:({approach:'approach',exchange:'cross',form_complex:'orbit',precipitate:'sink',settle:'sink',evolve_gas:'rise',colour_change:'pulse',release_heat:'pulse',spread:'spread',dissociate:'spread',mix_only:'hold'}[event]||'hold'),duration:1.5}));
   const total=steps.reduce((a,x)=>a+x.duration,0)||1;let t=Math.min(S.t||0,total),st=steps[steps.length-1];for(const x of steps){if(t<=x.duration){st=x;break}t-=x.duration}const p=clamp(t/(st.duration||1),0,1),e=ease(p);
-  aiActors.forEach((a,i)=>{const sign=i%2===0?-1:1,orbit=(S.t||0)*2.1+i*2.2;let x=a.startX,y=.45+i*.06,z=a.startZ,scale=1;
-    switch(st.motion){case'approach':x=a.startX*(1-e);z=a.startZ*(1-e);break;case'cross':x=a.startX*(1-2*e);z=Math.sin(p*Math.PI)*.18;break;case'orbit':x=Math.cos(orbit)*(.16+i*.035);z=Math.sin(orbit)*(.16+i*.035);y=.58+Math.sin(orbit*1.4)*.06;break;case'sink':x=a.startX*(1-e);y=.38*(1-e)+.1;break;case'rise':x=a.startX*(1-e);y=.45+e*1.45;break;case'spread':x=a.startX*(1+e*.8);z=a.startZ+sign*e*.22;break;case'pulse':scale=1+Math.sin((S.t||0)*7)*.13;break;case'hold':default:x=a.startX*(1-e*.4);break}
+  aiActors.forEach((a,i)=>{const sign=i%2===0?-1:1,orbit=(S.t||0)*2.1+i*2.2;let x=a.startX,y=a.startY,z=a.startZ,scale=1;
+    switch(st.motion){case'approach':x=a.startX*(1-e);z=a.startZ*(1-e);break;case'cross':x=a.startX*(1-2*e);z=Math.sin(p*Math.PI)*.18;break;case'orbit':x=Math.cos(orbit)*(.16+i*.012);z=Math.sin(orbit)*(.16+i*.012);y=a.startY+Math.sin(orbit*1.4)*.06;break;case'sink':x=a.startX*(1-e);y=a.startY*(1-e)+.1;break;case'rise':x=a.startX*(1-e);y=a.startY+e*1.45;break;case'spread':x=a.startX*(1+e*.8);z=a.startZ+sign*e*.22;break;case'pulse':scale=1+Math.sin((S.t||0)*7)*.13;break;case'hold':default:x=a.startX*(1-e*.4);break}
     a.g.position.set(x,y,z);a.g.scale.setScalar(scale);a.g.visible=S.t<total+1||st.motion==='hold';
   });updateAICue();
 }
@@ -1103,6 +1185,7 @@ function renderLab(){
   if(!S.sel.size)A.innerHTML='<div class="mini">Tap chemicals in the tray above to select them (or long-press), then press Mix / React. Select one chemical + stove for heating reactions.</div>';
   [...S.sel].forEach(f=>{const c=DB[f],r=document.createElement('div');r.className='amt';
     r.innerHTML=`<i class="dot" style="background:${c.col}"></i><span class="nm">${fmt(f)} <span class="mini">${c.n}</span></span><button>−</button><span class="v">${S.amt[f]} ${unit(c)}</span><button>+</button>`;
+    const count=document.createElement('div');count.className='mini';count.style.cssText='flex-basis:100%;margin-left:20px';if(c.st==='g'){const litres=Number(S.amt[f])||0,kelvin=300.15,particles=litres>0?litres*101325/(8.314462618*kelvin)*6.02214076e23:0;count.textContent=(litres>0?'Approx. '+particles.toExponential(3)+' actual gas molecules (ideal gas, 27 °C, 1 atm)':'0 molecules at zero gas volume')+' · showing '+representativeMoleculeCount({id:f,amt:S.amt[f]})+' representative 3D molecules, not to scale';}else{count.textContent='Showing '+representativeMoleculeCount({id:f,amt:S.amt[f]})+' representative 3D particles (not to scale).';}r.appendChild(count);
     const b=r.querySelectorAll('button');b[0].onclick=()=>{S.amt[f]=Math.max(stepOf(c),+(S.amt[f]-stepOf(c)).toFixed(1));renderLab()};b[1].onclick=()=>{S.amt[f]=Math.min(c.st==='s'?50:100,+(S.amt[f]+stepOf(c)).toFixed(1));renderLab()};A.appendChild(r)});
   $('#bStove').className=S.lit?'hot':'';$('#bStove').textContent=S.lit?'🔥 Stove ON':'🔥 Stove';$('#bSnd').textContent=S.mute?'🔇':'🔊';
 }
@@ -1224,8 +1307,8 @@ function simTick(dt){
 function addNote(t){const n=$('#notes');n.value+=(n.value?'\n\n':'')+'• '+t.replace(/<[^>]+>/g,'');save('chemlab.notes',n.value)}
 $('#notes').value=load('chemlab.notes');$('#notes').addEventListener('input',e=>save('chemlab.notes',e.target.value));$('#bNc').onclick=()=>{$('#notes').value='';save('chemlab.notes','')};
 /* ============ RENDER LOOP / INPUT ============ */
-function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,powerPreference:'default',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true}catch(e){glOK=false;toast('3D is not supported on this device')}}
-function onResize(){const r=$('#stage').getBoundingClientRect();if(r.width<2||r.height<2)return;if(renderer){renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}inkSize()}
+function initGL(){try{renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;cam=new THREE.PerspectiveCamera(42,1,.1,100);glOK=true;gl.addEventListener('webglcontextlost',e=>{e.preventDefault();glOK=false;toast('3D graphics paused to protect device memory. Reopen the 3D tab.')},{once:true});}catch(e){glOK=false;toast('3D is not supported on this device')}}
+function onResize(){const r=$('#stage').getBoundingClientRect();if(r.width<2||r.height<2)return;if(renderer){renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}if(remote3dViewer)remote3dViewer.resize();inkSize()}
 addEventListener('resize',onResize);if(window.ResizeObserver)new ResizeObserver(onResize).observe($('#stage'));
 const ptrs=new Map();let pinch0=0;
 gl.addEventListener('pointerdown',e=>{gl.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}audio()});
@@ -1236,9 +1319,9 @@ gl.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
 const up=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)vM.drag=vL.drag=false;pinch0=0};gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
 gl.addEventListener('wheel',e=>{const v=S.tab==='lab'?vL:vM;v.z=clamp(v.z+e.deltaY*.01,4,18)},{passive:true});
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
+function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;return}const dt=Math.min((now-last)/1000,.05);last=now;
   if(S.tab==='lab'||S.phase==='run'||S.phase==='pour'||S.phase==='wait'||S.fizz>.01)simTick(dt);else if(AC)soundTick(0,false);
-  if(!glOK||S.tab==='write'||S.tab==='notes')return;
+  syncRemoteMoleculeVisibility();if(!glOK||S.tab==='write'||S.tab==='notes')return;
   if(S.tab==='lab'){lab.rotation.y=vL.ry;cam.position.set(0,5.6+vL.rx*4,vL.z);cam.lookAt(0,2.7,0);renderer.render(sceneL,cam)}
   else{if(!vM.drag)vM.ry+=dt*.45;mg.rotation.y=vM.ry;mg.rotation.x=vM.rx;cam.position.set(0,0,vM.z);cam.lookAt(0,0,0);renderer.render(sceneM,cam)}}
 /* ============ CHEMICAL REFERENCE ============ */
@@ -1865,6 +1948,7 @@ function applyOnlineCompound(c,p){
   if(p.annotations?.length)c.info.liveSections=p.annotations;
   c.info.src=[...new Set([...(c.info.src||[]),...(p.sources||[p.source||'PubChem'])])];
   if(p.sdf){const g=sdfGeo(p.sdf);if(g){c.geo=g;c.structureSource='PubChem 3-D record';}}
+  const structureStatus=$('#molStructureStatus');if(structureStatus&&S.cur===c.f)structureStatus.textContent=c.structureSource==='PubChem 3-D record'?'Verified 3D conformer supplied by PubChem.':'No verified PubChem 3D conformer available for this record; showing a schematic model.';
   renderIf(c);
 }
 /* ================= CHEMLAB ULTIMATE WORKBENCH ================= */
@@ -1892,7 +1976,7 @@ function ecString(m,skip){const order=Object.keys(m).filter(o=>m[o]>0&&!(skip&&s
 function electronConfig(z){const m=ecMap(z);const full=ecString(m);let short=full;for(const[nz,ns] of NOBLE_Z){if(z>nz){const core=ecMap(nz);const rest={};for(const o in m){const d=m[o]-(core[o]||0);if(d>0)rest[o]=d}
       short='['+ns+'] '+ecString(rest);break}}return{full,short}}
 function findElement(q){q=String(q||'').trim().toLowerCase();return ELEMENTS_118.find(e=>e.sym.toLowerCase()===q||e.name.toLowerCase()===q||String(e.z)===q)}
-function oxidationStates(formula,charge){const cnt=parseF(formula.split('·')[0]);if(!cnt)throw Error('Formula not recognised.');const els=Object.keys(cnt);if(els.length===1){const q=charge/cnt[els[0]];return{ox:{[els[0]]:q},note:'Single-element species: oxidation state = charge ÷ atoms.'}}
+function oxidationStates(formula,charge){if(window.ATOMIXChemistry&&typeof window.ATOMIXChemistry.validateFormula==='function'){const check=window.ATOMIXChemistry.validateFormula(formula);if(!check.valid)throw Error(check.message||'Invalid chemical formula.');}const cnt=parseF(formula.split('·')[0]);if(!cnt)throw Error('Formula not recognised.');const els=Object.keys(cnt);if(els.length===1){const q=charge/cnt[els[0]];return{ox:{[els[0]]:q},note:'Single-element species: oxidation state = charge ÷ atoms.'}}
   const G1=['Li','Na','K','Rb','Cs'],G2=['Be','Mg','Ca','Sr','Ba'],HAL=['F','Cl','Br','I'];const fixed={};
   for(const e of els){if(e==='F')fixed[e]=-1;else if(G1.includes(e))fixed[e]=1;else if(G2.includes(e))fixed[e]=2;else if(e==='Al')fixed[e]=3;else if(e==='Zn'||e==='Cd')fixed[e]=2;else if(e==='Ag')fixed[e]=1}
   const metal=els.some(e=>fixed[e]>0&&e!=='H');
@@ -1974,11 +2058,12 @@ window.CL={S,DB,recognizeStrokes,aiReadInk,solvePH,matchDB,bestString,recognize,
   const saveMode=(t,m)=>{try{localStorage.setItem("chemlab.view."+t,m)}catch(e){}};
   let splitH=300;try{const s=parseInt(localStorage.getItem(HKEY)||"",10);if(s>60)splitH=s}catch(e){}
   function maxPanelHeight(){
-    const nav=document.getElementById("tabs"),navH=nav?nav.getBoundingClientRect().height:64;
+    const nav=document.getElementById("tabs"),navTop=nav?nav.getBoundingClientRect().top:window.innerHeight-64;
+    const safeTop=parseFloat(getComputedStyle(body).paddingTop)||0;
     const trayH=document.getElementById("tray")?.getBoundingClientRect().height||0;
     const hfH=document.getElementById("histFav")?.getBoundingClientRect().height||0;
-    const handleH=handle.getBoundingClientRect().height||42;
-    return Math.max(160,Math.floor(window.innerHeight-navH-trayH-hfH-handleH-90));
+    const handleH=handle.getBoundingClientRect().height||30;
+    return Math.max(MIN_PANEL,Math.floor(navTop-safeTop-trayH-hfH-handleH));
   }
   function setSplitHeight(h){
     h=clamp(h,MIN_PANEL,maxPanelHeight());splitH=h;
@@ -1986,7 +2071,7 @@ window.CL={S,DB,recognizeStrokes,aiReadInk,solvePH,matchDB,bestString,recognize,
     try{localStorage.setItem(HKEY,String(Math.round(h)))}catch(e){}
   }
   // View-mode buttons removed per design request — keep a thin resize handle only
-  handle.innerHTML='<div class="split-grip" title="Drag up = more structure · Drag down = more properties"></div>';
+  handle.innerHTML='<div class="split-grip" title="Drag up = more properties · Drag down = more structure"></div>';
   const btns=[]; // no labeled view buttons — drag to extremes instead
   function reflow(){requestAnimationFrame(()=>{try{onResize()}catch(e){}window.dispatchEvent(new Event("resize"))})}
   function applyMode(){
@@ -2035,6 +2120,7 @@ window.CL={S,DB,recognizeStrokes,aiReadInk,solvePH,matchDB,bestString,recognize,
     }
   }
   handle.addEventListener("pointerdown",e=>{
+    try{handle.setPointerCapture(e.pointerId)}catch(_){}
     dragging=true;moved=false;handle.__dragged=false;startY=e.clientY;
     const m=getMode(curTab());
     // Always measure current visual height; if fully collapsed, start from a small value so drag can open it
@@ -2632,5 +2718,7 @@ setTimeout(addVoiceButton, 600);
 })();
 
 </script>
+<script src="./chemistry-fixes.js?v=7"></script>
+<script src="./ink-reader.js?v=3"></script>
 <script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
 </body></html>

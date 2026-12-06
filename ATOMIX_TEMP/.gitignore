@@ -1,0 +1,19 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
+# Node / Electron
+node_modules/
+**/dist/
+.npm/
+# IDE
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# Secrets
+.env
+.env.*
+!.env.example

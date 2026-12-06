@@ -3,6 +3,9 @@
   "functions": {
     "api/reaction.js": {
       "maxDuration": 30
+    },
+    "api/formula.py": {
+      "maxDuration": 15
     }
   }
 }

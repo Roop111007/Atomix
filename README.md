@@ -9,7 +9,7 @@ Cross-platform project for ATOMIX 3D Chemistry Lab. The shared HTML renderer is 
 - `api/reaction.js` — secure server-side online reaction research endpoint.
 - `android/` — Android WebView project sources, including the ML Kit bridges.
 - `desktop/` — Electron desktop wrapper sources.
-- `ATOMIX_TEMP/` — archived pre-refactor snapshot only; do not build or deploy from it. Active sources are at the repository root and in `web/`, `android/`, and `desktop/`.
+- `ATOMIX_TEMP/` — synchronized compatibility mirror of the complete project for older Vercel/Android Studio configurations that may still point at this folder. The repository root is the source of truth; CI verifies that both copies stay aligned.
 
 ## Handwriting (pen) reading
 
@@ -30,7 +30,8 @@ an AI guess.
    still require a tap to confirm.
 
 Formula-reading AI requires `GEMINI_API_KEY` in Vercel Environment Variables
-and `GEMINI_MODEL=gemini-3.8-flash`. Without the key, local reading and
+and `GEMINI_MODEL=gemini-3.8-flash`. Without that server-side key, ATOMIX uses
+its local chemistry-aware parser and explicitly reports that Gemini is disabled. Without the key, local reading and
 chemistry checks remain available, and the interface reports that server AI is
 not configured. Never put the key in a client file or commit it to GitHub.
 
