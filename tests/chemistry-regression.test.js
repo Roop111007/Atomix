@@ -33,6 +33,8 @@ console.log('ATOMIX shared-ion architecture checks passed.');
 
 const chemistryFixes = fs.readFileSync('chemistry-fixes.js', 'utf8');
 assert.match(chemistryFixes, /oxButton\.click\(\)/, 'initial oxidation output must be recalculated after validator load');
+assert.match(chemistryFixes, /low-memory handwriting fallback/, 'pen fallback must avoid allocating the full 620-template bank on Android');
+assert.match(chemistryFixes, /const fonts = \['sans-serif', 'serif', 'monospace'\]/, 'pen fallback must use the compact three-font bank');
 const appSources = appCopies.map(file => fs.readFileSync(file, 'utf8'));
 assert.ok(appSources.every(source => source === appSources[0]),
   'Web, Android, desktop and root app HTML must be byte-identical to prevent platform drift.');
