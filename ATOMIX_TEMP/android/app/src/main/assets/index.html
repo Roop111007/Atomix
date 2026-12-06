@@ -914,10 +914,10 @@ async function recognizeBase(){
   // Android must use native ML Kit first. Building hundreds of browser glyph
   // templates before every native request wastes WebView memory and can kill
   // lower-memory phones on the first handwriting attempt.
-  let local=null;
-  const localFallback=()=>local||(local=recognizeLocal());
   const api=window.ChemLabMLKit;
   const hasNative=!!(api&&typeof api.recognizeDigitalInk==='function'&&typeof window.ChemLabMLKitCall==='function');
+  let local=null;
+  const localFallback=()=>local||(local=recognizeLocal());
   if(!hasNative){
     if(!nativeFormulaNoticeShown){nativeFormulaNoticeShown=true;toast('Google ML Kit is available in the installed ATOMIX Android app. Using the local reader here.')}
     return localFallback();
