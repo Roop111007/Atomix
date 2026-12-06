@@ -72,7 +72,7 @@ const legacyRoot = fs.readFileSync('ATOMIX_TEMP/index.html', 'utf8');
 assert.equal(legacyRoot, appSources[0], 'ATOMIX_TEMP must mirror the active renderer so legacy project-root settings cannot serve stale UI.');
 assert.ok(!appSources[0].includes('#tray:empty::before'), 'The obsolete empty-bench pseudo-element must not exist.');
 assert.ok(appSources[0].includes('#tray:empty{display:none!important}'), 'An empty tray must not reserve a row.');
-assert.ok(appSources[0].includes('const particles=litres>0?litres*101325/(8.314462618*kelvin)*6.02214076e23:0'), 'Gas volume must be converted to an ideal-gas molecule estimate.');
+assert.ok(appSources[0].includes('particles=litres>0?litres*101325/(8.314462618*kelvin)*6.02214076e23:0'), 'Gas volume must be converted to an ideal-gas molecule estimate.');
 assert.ok(appSources[0].includes('function representativeMoleculeCount('), 'Lab 3D must use representative particles, not equate litres to a single molecule.');
 assert.ok(!appSources[0].includes('new THREE.DirectionalLight(0xfff1df,1.35)'), 'The old warm yellow key light must be removed.');
 const recognizerStart = appSources[0].indexOf('async function recognizeBase(){');
