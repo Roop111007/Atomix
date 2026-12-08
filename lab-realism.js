@@ -355,6 +355,30 @@
   }
 
   ready(function () {
+    // Bromine is a curated substance, not a formula-only colour guess.
+    // Br2 is a dark reddish-brown liquid at room temperature and gives off
+    // reddish-brown vapour. Keep its phase/colour stable if online text is noisy.
+    if (!DB.Br2) {
+      const brAtoms = parseIfFormula('Br2');
+      DB.Br2 = {
+        f: 'Br2', n: 'Bromine', al: ['bromine', 'dibromine'],
+        st: 'l', col: '#70271f', tags: ['element', 'halogen', 'toxic'],
+        geo: (typeof autoGeo === 'function' && brAtoms) ? autoGeo(brAtoms) : null,
+        look: 'Dark reddish-brown liquid; reddish-brown vapour above the liquid',
+        bond: 'Non-polar covalent (Br–Br)', odor: 'Sharp, choking, irritating',
+        haz: 'toxic corrosive', use: 'Chemical synthesis and laboratory reagent',
+        fact: 'Liquid at room temperature; volatile reddish-brown vapour',
+        ph: '—', mass: 159.808, generic: false, fumes: true,
+        __appearanceLocked: true
+      };
+    } else {
+      Object.assign(DB.Br2, {
+        n: 'Bromine', st: 'l', col: '#70271f',
+        look: 'Dark reddish-brown liquid; reddish-brown vapour above the liquid',
+        bond: 'Non-polar covalent (Br–Br)', haz: 'toxic corrosive',
+        fumes: true, generic: false, __appearanceLocked: true
+      });
+    }
     const inflight = {};
     function stClass(x) { return x === 'aq' ? 'l' : x; }
 
@@ -364,14 +388,14 @@
       if (!c || !res) return;
       c.__res = res;
       const ap = res.appearance || {};
-      const trustCol = ap.hex && (ap.colVotes >= 2 || (c.generic && ap.colVotes >= 1));
+      const trustCol = !c.__appearanceLocked && ap.hex && (ap.colVotes >= 2 || (c.generic && ap.colVotes >= 1));
       if (trustCol && nearestKey(c.col) !== ap.colKey) c.col = ap.hex;           // keep curated colour if it is the same hue
-      const trustSt = ap.st && (ap.stVotes >= 2 || (c.generic && ap.stVotes >= 1));
+      const trustSt = !c.__appearanceLocked && ap.st && (ap.stVotes >= 2 || (c.generic && ap.stVotes >= 1));
       if (trustSt && stClass(c.st) !== ap.st) {
         c.st = ap.st;
         if (S.amt && S.bench.indexOf(f) >= 0 && typeof defAmt === 'function') S.amt[f] = defAmt(c);
       }
-      c.fumes = !!ap.fumes;
+      c.fumes = c.__appearanceLocked ? true : !!ap.fumes;
       try { renderTray(); } catch (e) {}
     }
 
@@ -511,22 +535,28 @@
         const c = DB[S.items[i].id];
         if (!c || !visibleColour(c)) continue;
         if (c.st === 'g') { src = c; amt = Number(S.items[i].amt) || 1; mode = 'gas'; }
+        else if (c.f === 'Br2') { src = c; mode = 'bromine'; }
         else if (c.fumes && (c.st === 'l' || c.st === 'aq' || (Number(S.temp) || 27) > 60)) { src = c; mode = 'fume'; }
       }
       if (!src || typeof fume === 'undefined' || typeof spawn !== 'function') return;
-      fume.m.material.color.set(visibleColour(src));
+      const bromine = mode === 'bromine';
+      fume.m.material.color.set(bromine ? '#70271f' : visibleColour(src));
+      // Bromine vapour is a fine, slow reddish-brown plume, not large yellow blobs.
+      fume.m.material.size = bromine ? 0.72 : 1.3;
+      fume.m.material.opacity = bromine ? 0.24 : 0.32;
       const H = (typeof BH === 'number' ? BH : 3) * 0.85, heat = Math.max(0, ((Number(S.temp) || 27) - 27) / 120);
-      let n = (mode === 'gas' ? (14 + amt * 6 + heat * 40) : (5 + heat * 25)) * dt;
+      let n = (mode === 'gas' ? (14 + amt * 6 + heat * 40) : bromine ? (18 + heat * 16) : (5 + heat * 25)) * dt;
       n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
       const top = (typeof liqTop === 'function') ? liqTop() : 0.3;
       spawn(fume, function (i, p) {
-        const a = Math.random() * 6.28, rr = Math.sqrt(Math.random()) * 0.78;
+        const a = Math.random() * 6.28, rr = Math.sqrt(Math.random()) * (bromine ? 0.18 : 0.78);
         p.pos[i * 3] = Math.cos(a) * rr;
-        p.pos[i * 3 + 1] = mode === 'gas' ? 0.2 + Math.random() * H : top + 0.1;
+        p.pos[i * 3 + 1] = mode === 'gas' ? 0.2 + Math.random() * H : top + (bromine ? 0.015 : 0.1);
         p.pos[i * 3 + 2] = Math.sin(a) * rr;
-        p.vel[i * 3 + 1] = (mode === 'gas' ? 0.04 : 0.35) + Math.random() * (0.12 + heat * 0.5);
-        p.vel[i * 3] = (Math.random() - 0.5) * 0.12;
-        p.vel[i * 3 + 2] = (Math.random() - 0.5) * 0.12;
+        p.vel[i * 3 + 1] = mode === 'gas' ? 0.04 + Math.random() * (0.12 + heat * 0.5) : bromine ? 0.10 + Math.random() * (0.09 + heat * 0.12) : 0.35 + Math.random() * (0.12 + heat * 0.5);
+        const drift = bromine ? 0.035 : 0.12;
+        p.vel[i * 3] = (Math.random() - 0.5) * drift;
+        p.vel[i * 3 + 2] = (Math.random() - 0.5) * drift;
       }, n);
     }
     let last = performance.now();
