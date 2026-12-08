@@ -97,3 +97,22 @@ const mirroredFormulaApi = fs.readFileSync('ATOMIX_TEMP/api/formula.py', 'utf8')
 assert.equal(mirroredFormulaApi, formulaApi, 'The legacy deployment root must include the formula AI endpoint.');
 assert.equal(fs.readFileSync('ATOMIX_TEMP/android/app/src/main/assets/index.html', 'utf8'), appSources[0], 'Legacy Android assets must use the same renderer.');
 assert.equal(fs.readFileSync('ATOMIX_TEMP/desktop/renderer/index.html', 'utf8'), appSources[0], 'Legacy desktop assets must use the same renderer.');
+
+
+const labRealism = fs.readFileSync('lab-realism.js', 'utf8');
+assert.match(labRealism, /f: 'Br2', n: 'Bromine'/, 'Br2 must have a curated chemical record instead of a guessed formula-only entry.');
+assert.match(labRealism, /st: 'l', col: '#70271f'/, 'Bromine must render as a reddish-brown liquid at room temperature.');
+assert.match(labRealism, /__appearanceLocked: true/, 'Noisy online appearance text must not overwrite curated bromine colour or phase.');
+assert.match(labRealism, /mode = 'bromine'/, 'Bromine vapour must use its dedicated animation path.');
+assert.match(labRealism, /fume\.m\.material\.size = bromine \? 0\.72 : 1\.3/, 'Bromine vapour must use smaller, finer particles.');
+assert.match(labRealism, /bromine \? 0\.10 \+ Math\.random\(\) \* \(0\.09 \+ heat \* 0\.12\)/, 'Bromine vapour must rise more slowly than generic fumes.');
+const labCopies = [
+  'lab-realism.js',
+  'web/lab-realism.js',
+  'android/app/src/main/assets/lab-realism.js',
+  'desktop/renderer/lab-realism.js'
+].map(file => fs.readFileSync(file, 'utf8'));
+assert.ok(labCopies.every(source => source === labCopies[0]),
+  'Web, Android, desktop and root must use the same Lab realism engine.');
+new Function(labCopies[0]);
+console.log('ATOMIX bromine Lab visual regression checks passed.');
