@@ -13,11 +13,14 @@ jobs:
         with:
           node-version: 22
       - run: node --check chemistry-fixes.js
+      - run: node --check lab-realism.js
       - run: node --check ink-reader.js
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python3 -I tests/test_formula_ai.py
+      - run: node --check lab-realism.js
+      - run: node tests/lab-visual-regression.test.js
       - run: python3 polish_graphics.py
       - run: python3 -m py_compile api/formula.py api/_chemcore.py
       - run: node tests/chemistry-regression.test.js
@@ -27,4 +30,4 @@ jobs:
           grep -q 'chemistry-fixes.js' web/index.html
           grep -q 'chemistry-fixes.js' android/app/src/main/assets/index.html
           grep -q 'chemistry-fixes.js' desktop/renderer/index.html
-          for d in . web android/app/src/main/assets desktop/renderer; do cmp ink-reader.js $d/ink-reader.js; cmp chemistry-fixes.js $d/chemistry-fixes.js; grep -q 'ink-reader.js' $d/index.html; done
+          for d in . web android/app/src/main/assets desktop/renderer; do cmp ink-reader.js $d/ink-reader.js; cmp chemistry-fixes.js $d/chemistry-fixes.js; cmp lab-realism.js $d/lab-realism.js; grep -q 'ink-reader.js' $d/index.html; done

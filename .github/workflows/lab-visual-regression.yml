@@ -1,0 +1,16 @@
+name: Lab visual regression
+on:
+  push:
+    branches: [main, "fix/**"]
+  pull_request:
+    branches: [main]
+jobs:
+  lab-visuals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check lab-realism.js
+      - run: node tests/lab-visual-regression.test.js
