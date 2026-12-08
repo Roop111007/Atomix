@@ -144,10 +144,15 @@
     }
     // Second opinion from Tesseract OCR
     let ocr = [];
-    const hasNativeInk = !!(window.ChemLabMLKit && typeof window.ChemLabMLKit.recognizeDigitalInk === 'function');
-    // Android already ran ML Kit Digital Ink; a second Tesseract.js worker and
-    // canvas pass inside the same WebView adds avoidable memory pressure.
-    if (!hasNativeInk) {
+    const nativeProducedFormula = (base?.list || []).some(item =>
+      item && item.native === true && String(item.f || '').trim()
+    );
+    // Prefer a successful native ML Kit formula. If the native bridge exists
+    // but returned no usable formula (or only the local glyph fallback did),
+    // let Tesseract try once as a secondary reader instead of treating the
+    // mere presence of the Android bridge as proof that OCR succeeded.
+    // Tesseract remains lazy and serialized to limit WebView memory pressure.
+    if (!nativeProducedFormula) {
       try { ocr = await tesseractReads(strokes); } catch (e) { console.warn('ATOMIX Tesseract:', e.message || e); }
     }
     if (!live()) return;

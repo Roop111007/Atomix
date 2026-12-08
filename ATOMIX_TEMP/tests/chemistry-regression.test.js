@@ -33,6 +33,8 @@ console.log('ATOMIX shared-ion architecture checks passed.');
 
 const chemistryFixes = fs.readFileSync('chemistry-fixes.js', 'utf8');
 assert.match(chemistryFixes, /oxButton\.click\(\)/, 'initial oxidation output must be recalculated after validator load');
+assert.match(chemistryFixes, /low-memory handwriting fallback/, 'pen fallback must avoid allocating the full 620-template bank on Android');
+assert.match(chemistryFixes, /const fonts = \['sans-serif', 'serif', 'monospace'\]/, 'pen fallback must use the compact three-font bank');
 const appSources = appCopies.map(file => fs.readFileSync(file, 'utf8'));
 assert.ok(appSources.every(source => source === appSources[0]),
   'Web, Android, desktop and root app HTML must be byte-identical to prevent platform drift.');
@@ -85,7 +87,12 @@ assert.ok(recognizerSource.includes('const localFallback=()=>local||(local=recog
 assert.ok(appSources[0].includes('inkPointCount>=6000'), 'Pen input must have a hard point cap.');
 assert.ok(appSources[0].includes('maxPanelHeight()'), 'The split handle must calculate its usable full-screen travel range.');
 assert.ok(appSources[0].includes('chemistry-fixes.js?v=7'));
-assert.ok(appSources[0].includes('ink-reader.js?v=3'));
+assert.ok(appSources[0].includes('ink-reader.js?v=4'));
+const inkReader = fs.readFileSync('ink-reader.js', 'utf8');
+assert.ok(inkReader.includes('const nativeProducedFormula = (base?.list || []).some'),
+  'Tesseract must remain available when Android ML Kit returns no usable formula.');
+assert.ok(inkReader.includes('if (!nativeProducedFormula)'),
+  'Tesseract must not be skipped merely because the native bridge exists.');
 const formulaApi = fs.readFileSync('api/formula.py', 'utf8');
 assert.ok(formulaApi.includes('GEMINI_API_KEY'));
 assert.ok(formulaApi.includes('_gemini_formula_suggestions'));
